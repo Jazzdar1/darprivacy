@@ -1,0 +1,2487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAR TEMP SERVICES — Stealth Command Center & AI Hub</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Outfit:wght@200;400;700;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+  :root {
+    --bg: #05050a;
+    --fg: #ffffff;
+    --muted: #999aab;
+    --accent: #ff6b1a;
+    --accent-rgb: 255, 107, 26;
+    --accent-2: #00f0ff;
+    --accent-3: #a855f7; /* AI Purple */
+    --danger: #ff3b5c;
+    --success: #00d97e;
+    --card: rgba(18, 18, 28, 0.65);
+    --border: rgba(255, 255, 255, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .display { font-family: 'Outfit', sans-serif; }
+  
+  .mesh-bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: 
+      radial-gradient(circle at 10% 20%, rgba(var(--accent-rgb), 0.18), transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(0, 240, 255, 0.14), transparent 45%),
+      radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.12), transparent 55%);
+    animation: meshShift 20s ease-in-out infinite alternate;
+    transition: background 0.5s ease;
+  }
+  @keyframes meshShift { 0% { transform: scale(1) rotate(0deg); } 100% { transform: scale(1.2) rotate(5deg); } }
+  
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: 
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 50px 50px;
+    mask-image: radial-gradient(ellipse at center, black 10%, transparent 80%);
+  }
+  
+  #particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.6; }
+  
+  .glass {
+    background: var(--card);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    transition: all 0.3s ease;
+  }
+  .glass:hover { border-color: rgba(var(--accent-rgb), 0.3); transform: translateY(-2px); }
+  .glass-2 {
+    background: rgba(20, 20, 32, 0.5);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+  }
+  
+  .gradient-text {
+    background: linear-gradient(135deg, var(--accent), #ff3b5c, var(--accent-3));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-size: 200% 200%;
+    animation: gradientFlow 5s ease infinite;
+  }
+  @keyframes gradientFlow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent, #ff6b1a), rgba(var(--accent-rgb, 255, 107, 26), 0.8));
+    color: #05050a !important;
+    font-weight: 700;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 24px rgba(var(--accent-rgb), 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    position: relative; overflow: hidden;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .btn-primary::before {
+    content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    transition: left 0.6s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(var(--accent-rgb), 0.6); }
+  .btn-primary:hover::before { left: 100%; }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  
+  .btn-ai {
+    background: linear-gradient(135deg, var(--accent-3), #6366f1);
+    color: #ffffff !important;
+    font-weight: 700;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 24px rgba(168, 85, 247, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    position: relative; overflow: hidden;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .btn-ai:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(168, 85, 247, 0.6); }
+  
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--fg) !important;
+    transition: all 0.3s ease;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .btn-ghost:hover { background: rgba(var(--accent-rgb), 0.12); border-color: var(--accent); color: var(--accent) !important; transform: translateY(-1px); }
+  
+  .tab-btn {
+    position: relative; padding: 12px 22px;
+    color: var(--muted); font-weight: 500;
+    transition: all 0.3s; cursor: pointer;
+    background: transparent; border: none; font-size: 14px;
+  }
+  .tab-btn:hover { color: var(--fg); }
+  .tab-btn.active { color: var(--fg); }
+  .tab-btn.active::after {
+    content: ''; position: absolute; bottom: -1px; left: 14px; right: 14px; height: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 14px var(--accent);
+    border-radius: 2px;
+  }
+  
+  .provider-chip {
+    transition: all 0.25s ease; cursor: pointer;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .provider-chip:hover { background: rgba(var(--accent-rgb), 0.08); border-color: var(--accent); }
+  .provider-chip.active { background: rgba(var(--accent-rgb), 0.15); border-color: var(--accent); color: var(--accent); box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.2); }
+  
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--success); box-shadow: 0 0 12px var(--success);
+    animation: pulse 1.5s infinite;
+  }
+  .pulse-dot.error { background: var(--danger); box-shadow: 0 0 12px var(--danger); }
+  
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1);} 50% { opacity: 0.3; transform: scale(1.5);} }
+  
+  .flash-new { animation: flashHighlight 2s ease-out; }
+  @keyframes flashHighlight {
+    0% { background: rgba(0, 240, 255, 0.3); border-color: var(--accent-2); transform: scale(1.02); }
+    100% { background: rgba(20, 20, 32, 0.5); border-color: rgba(255, 255, 255, 0.06); transform: scale(1); }
+  }
+  
+  .message-card { transition: all 0.2s ease; cursor: pointer; border-left: 3px solid transparent; }
+  .message-card:hover { background: rgba(var(--accent-rgb), 0.08); border-left-color: var(--accent); transform: translateX(4px); }
+  .message-card.unread { border-left-color: var(--accent-2); }
+  
+  .code-badge {
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(0, 240, 255, 0.06));
+    border: 1px solid rgba(0, 240, 255, 0.5);
+    color: var(--accent-2);
+    padding: 6px 14px; border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700; letter-spacing: 3px; font-size: 16px;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+    display: inline-block;
+  }
+  
+  .toast { animation: toastIn 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  @keyframes toastIn { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  .modal-backdrop { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(12px); }
+  
+  .copy-input {
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(var(--accent-rgb), 0.25);
+    color: var(--accent) !important;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb), 0.3); border-radius: 4px; }
+  
+  .fade-in { animation: fadeIn 0.6s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px);} to { opacity: 1; transform: translateY(0);} }
+  
+  .countdown-ring { transform: rotate(-90deg); }
+  .countdown-ring circle { transition: stroke-dashoffset 1s linear; }
+  
+  .badge-demo {
+    background: rgba(255, 59, 92, 0.12);
+    border: 1px solid rgba(255, 59, 92, 0.4);
+    color: var(--danger);
+    padding: 3px 10px; border-radius: 6px;
+    font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  
+  .progress-bar { height: 4px; background: rgba(255, 255, 255, 0.06); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--danger)); transition: width 1s linear; box-shadow: 0 0 12px var(--accent); }
+  
+  .glow-border { box-shadow: 0 0 0 1px var(--border), 0 8px 40px rgba(0, 0, 0, 0.3), 0 0 60px rgba(var(--accent-rgb), 0.08); }
+  .glow-border-ai { box-shadow: 0 0 0 1px var(--border), 0 8px 40px rgba(0, 0, 0, 0.3), 0 0 60px rgba(168, 85, 247, 0.15); }
+  
+  select, input[type="text"], textarea {
+    background: rgba(0, 0, 0, 0.6) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    padding: 10px 14px;
+    border-radius: 10px;
+    outline: none;
+    width: 100%;
+    appearance: none;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  select:focus, input[type="text"]:focus, textarea:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.2) !important; }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23ff6b1a'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7' /%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;
+    background-size: 16px !important;
+  }
+  input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.4) !important; }
+  
+  .bookmarklet-link {
+    background: linear-gradient(135deg, var(--accent), rgba(var(--accent-rgb), 0.7));
+    color: #000; font-weight: 700; padding: 12px 20px;
+    border-radius: 10px; text-decoration: none; cursor: grab;
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  
+  .theme-dot {
+    width: 20px; height: 20px; border-radius: 50%;
+    cursor: pointer; border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .theme-dot:hover { transform: scale(1.1); }
+  .theme-dot.active { border-color: white; box-shadow: 0 0 10px currentColor; }
+  
+  .terminal-line { opacity: 0; animation: termIn 0.3s forwards; }
+  @keyframes termIn { to { opacity: 1; } }
+  
+  .category-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-top: 2rem; margin-bottom: 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding-bottom: 0.5rem;
+  }
+  .category-header i { color: var(--accent); }
+  .category-header h3 { font-size: 1.125rem; font-weight: 700; margin: 0; }
+  
+  .ai-loader {
+    border: 4px solid rgba(168, 85, 247, 0.2);
+    border-top: 4px solid var(--accent-3);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  
+  @media (max-width: 768px) { .tab-btn { padding: 10px 12px; font-size: 12px; } }
+</style>
+</head>
+<body>
+<div class="mesh-bg"></div>
+<div class="bg-grid"></div>
+<canvas id="particles"></canvas>
+
+<div class="relative z-10 min-h-screen flex flex-col">
+  <header class="px-6 py-4 border-b border-white/5 backdrop-blur-md sticky top-0 z-20 bg-black/30">
+    <div class="max-w-7xl mx-auto flex items-center justify-between flex-wrap gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 via-red-500 to-purple-600 flex items-center justify-center relative overflow-hidden" style="box-shadow: 0 0 30px rgba(var(--accent-rgb), 0.6);">
+          <i class="fa-solid fa-user-ninja text-black text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-black tracking-tight display">DAR TEMP SERVICES</h1>
+          <p class="text-[10px] text-[var(--muted)] mono tracking-[0.2em]">v16.0 // STEALTH & AI COMMAND CENTER</p>
+        </div>
+      </div>
+      
+      <div class="glass-2 flex items-center rounded-xl overflow-hidden p-1">
+        <button class="tab-btn active rounded-lg" data-tab="hub"><i class="fa-solid fa-house mr-1.5"></i>Hub</button>
+        <button class="tab-btn rounded-lg" data-tab="mail"><i class="fa-solid fa-envelope mr-1.5"></i>Mail</button>
+        <button class="tab-btn rounded-lg" data-tab="number"><i class="fa-solid fa-mobile-screen mr-1.5"></i>Number</button>
+        <button class="tab-btn rounded-lg" data-tab="ai"><i class="fa-solid fa-brain mr-1.5"></i>AI Hub</button>
+        <button class="tab-btn rounded-lg" data-tab="armory"><i class="fa-solid fa-toolbox mr-1.5"></i>Armory</button>
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 glass-2 px-3 py-2">
+          <div class="theme-dot active" style="background: #ff6b1a; color: #ff6b1a;" onclick="setTheme('orange', '255, 107, 26')"></div>
+          <div class="theme-dot" style="background: #00f0ff; color: #00f0ff;" onclick="setTheme('cyan', '0, 240, 255')"></div>
+          <div class="theme-dot" style="background: #a855f7; color: #a855f7;" onclick="setTheme('purple', '168, 85, 247')"></div>
+          <div class="theme-dot" style="background: #00d97e; color: #00d97e;" onclick="setTheme('green', '0, 217, 126')"></div>
+        </div>
+        <button onclick="toggleAudio()" id="audio-toggle-btn" class="btn-ghost px-3 py-2 rounded-lg text-xs" title="Toggle Sound"><i class="fa-solid fa-volume-high"></i></button>
+        <button onclick="exportSession()" class="btn-ghost px-3 py-2 rounded-lg text-xs" title="Export Session"><i class="fa-solid fa-download"></i></button>
+        <div class="flex items-center gap-2 glass-2 px-3 py-2">
+          <span class="pulse-dot"></span>
+          <span class="text-[10px] mono text-[var(--muted)] tracking-widest">SYS_ONLINE</span>
+        </div>
+      </div>
+    </div>
+  </header>
+  
+  <main class="flex-1 px-6 py-10">
+    <div class="max-w-7xl mx-auto">
+      <section id="hub-section"></section>
+      <section id="mail-section" class="hidden"></section>
+      <section id="number-section" class="hidden"></section>
+      <section id="ai-section" class="hidden"></section>
+      <section id="armory-section" class="hidden"></section>
+    </div>
+  </main>
+  
+  <footer class="px-6 py-6 border-t border-white/5 mt-12">
+    <div class="max-w-7xl mx-auto text-center text-[11px] text-[var(--muted)] mono leading-relaxed">
+      <p class="mb-2 text-[var(--fg)]">Greetings from <span class="text-[var(--accent)] font-bold">Dar Ajaz</span> | DAR TEMP SERVICES v16.0</p>
+      <p class="text-red-400/70 mb-2">⚠️ DISCLAIMER: This tool is intended strictly for privacy protection, software testing, and educational purposes. Generated credit cards and identities are mathematically valid but fictitious. Do not use for fraudulent activities.</p>
+      <p>Temp Mail via mail.tm/gw/cx, 1secmail, dropmail & Guerrilla. AI via Pollinations.ai & Browser Native APIs.</p>
+    </div>
+  </footer>
+</div>
+
+<div id="toast-container" class="fixed top-6 right-6 z-50 flex flex-col gap-2 max-w-sm"></div>
+<div id="modal-container"></div>
+
+<script>
+// ============== CONFIG ==============
+const LINK_DURATION = 3 * 60 * 1000;
+let POLL_INTERVAL = 5000; 
+
+const API_URLS = {
+  'mail.tm': 'https://api.mail.tm',
+  'mail.gw': 'https://api.mail.gw',
+  'mail.cx': 'https://api.mail.cx'
+};
+
+// ============== STATE ==============
+const state = {
+  mail: null, number: null,
+  linkExpiry: null, numberLinkExpiry: null,
+  pollTimer: null, smsTimer: null,
+  countdownTimer: null, numberCountdownTimer: null,
+  autoDisposeTimer: null, autoDisposeExpiry: null,
+  messages: [], smsList: [], archive: [],
+  knownMailIds: new Set(),
+  currentProvider: 'mail.tm',
+  latestOTP: null,
+  mailStatus: 'idle',
+  audioEnabled: true,
+  identity: null, address: null, card: null, tech: null, mac: null, ip: null, coordinates: null,
+  history: [], logs: [], bulkMails: [],
+  aiImageLoading: false, aiTextLoading: false
+};
+
+// ============== THEME ==============
+function setTheme(colorName, rgb) {
+  const colorMap = { orange: '#ff6b1a', cyan: '#00f0ff', purple: '#a855f7', green: '#00d97e' };
+  document.documentElement.style.setProperty('--accent', colorMap[colorName] || '#ff6b1a');
+  document.documentElement.style.setProperty('--accent-rgb', rgb);
+  document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  logAction(`Theme switched to ${colorName}`);
+}
+
+function toggleAudio() {
+  state.audioEnabled = !state.audioEnabled;
+  const btn = document.getElementById('audio-toggle-btn');
+  btn.innerHTML = state.audioEnabled ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark"></i>';
+  showToast(`Audio ${state.audioEnabled ? 'enabled' : 'muted'}`, 'info');
+}
+
+// ============== LOGGING ==============
+function logAction(msg) {
+  const time = new Date().toLocaleTimeString();
+  state.logs.unshift({ time, msg });
+  if (state.logs.length > 20) state.logs.pop();
+  if (document.getElementById('hub-terminal')) renderHubTerminal();
+}
+
+// ============== AUDIO & NOTIFICATIONS ==============
+let audioCtx = null;
+function playNotificationSound() {
+  if (!state.audioEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(1760, audioCtx.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+  } catch(e) {}
+}
+
+function sendNotification(title, body) {
+  if (!("Notification" in window)) return;
+  if (Notification.permission === "granted") {
+    try { new Notification(title, { body }); } catch(e) {}
+  }
+}
+
+// ============== TOAST ==============
+function showToast(msg, type = 'info', duration = 3500) {
+  const cfg = {
+    info:    { border: 'border-cyan-500/40',   text: 'text-cyan-100',   icon: 'fa-circle-info',         iconColor: 'text-cyan-400' },
+    success: { border: 'border-green-500/40',  text: 'text-green-100',  icon: 'fa-circle-check',        iconColor: 'text-green-400' },
+    error:   { border: 'border-red-500/40',    text: 'text-red-100',    icon: 'fa-circle-xmark',        iconColor: 'text-red-400' },
+    warn:    { border: 'border-orange-500/40', text: 'text-orange-100', icon: 'fa-triangle-exclamation', iconColor: 'text-orange-400' }
+  };
+  const c = cfg[type] || cfg.info;
+  const toast = document.createElement('div');
+  toast.className = `toast glass-2 px-4 py-3 flex items-center gap-3 ${c.border} ${c.text} border min-w-[260px]`;
+  toast.innerHTML = `<i class="fa-solid ${c.icon} ${c.iconColor}"></i><span class="text-sm flex-1">${msg}</span>`;
+  document.getElementById('toast-container').appendChild(toast);
+  setTimeout(() => {
+    toast.style.transition = 'all 0.3s';
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(110%)';
+    setTimeout(() => toast.remove(), 300);
+  }, duration);
+}
+
+// ============== UTILS ==============
+function copyText(text, silent = false) {
+  navigator.clipboard.writeText(text).then(() => {
+    if (!silent) showToast('Copied to clipboard', 'success', 2000);
+    logAction(`Copied: ${text.substring(0, 30)}...`);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+    if (!silent) showToast('Copied to clipboard', 'success', 2000);
+  });
+}
+
+function formatTime(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function timeAgo(dateStr) {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.floor(hrs / 24)}d ago`;
+}
+
+function extractCode(text, html) {
+  const source = (text || '') + ' ' + (html ? html.replace(/<[^>]+>/g, ' ') : '');
+  const patterns = [
+    /(?:verification\s*code|your\s*code|access\s*code|security\s*code|otp|one[\s-]?time\s*password|password\s*reset\s*code|reset\s*code|login\s*code|confirm(?:ation)?\s*code|code\s*is)[^0-9A-Z]{0,40}([A-Z0-9]{4,8})/i,
+    /\b(\d{6})\b/, /\b(\d{4})\b/, /\b([A-Z0-9]{6})\b/, /\b([A-Z0-9]{8})\b/
+  ];
+  for (const p of patterns) {
+    const m = source.match(p);
+    if (m && m[1] && m[1].length >= 4) return m[1];
+  }
+  return null;
+}
+
+// ============== EMAIL API ==============
+async function getMailDomain(provider) {
+  const apiBase = API_URLS[provider];
+  const res = await fetch(`${apiBase}/domains?page=1`);
+  const data = await res.json();
+  const domains = data['hydra:member'] || [];
+  const active = domains.find(d => d.isActive && d.isPrivate === false) || domains[0];
+  if (!active) throw new Error('No available domain');
+  return active.domain;
+}
+
+async function createTempMail() {
+  const btn = event.currentTarget;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Generating...';
+  logAction(`Allocating mail via ${state.currentProvider}...`);
+  
+  if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+  
+  try {
+    const customInput = document.getElementById('custom-prefix');
+    let customPrefix = customInput ? customInput.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '') : '';
+    
+    if (['mail.tm', 'mail.gw', 'mail.cx'].includes(state.currentProvider)) {
+      const apiBase = API_URLS[state.currentProvider];
+      const domain = await getMailDomain(state.currentProvider);
+      let address; let password = Math.random().toString(36).substring(2, 14) + 'X9!';
+      let attempts = 0;
+      
+      while (attempts < 3) {
+        const suffix = attempts === 0 && customPrefix ? '' : (customPrefix ? Math.floor(Math.random() * 999) : Math.random().toString(36).substring(2, 11));
+        const prefix = customPrefix ? `${customPrefix}${suffix}` : `dar_${Math.random().toString(36).substring(2, 11)}`;
+        address = `${prefix}@${domain}`;
+        
+        const createRes = await fetch(`${apiBase}/accounts`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ address, password })
+        });
+        if (createRes.ok) {
+          const account = await createRes.json();
+          const tokenRes = await fetch(`${apiBase}/token`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ address, password })
+          });
+          if (!tokenRes.ok) throw new Error('Authentication failed');
+          const tokenData = await tokenRes.json();
+          state.mail = { provider: state.currentProvider, address, password, token: tokenData.token, id: account.id, createdAt: Date.now(), apiBase };
+          break;
+        }
+        attempts++;
+      }
+      if (attempts >= 3) throw new Error('Username taken. Try another.');
+      
+    } else if (state.currentProvider === '1secmail') {
+      const domains = ['1secmail.com', '1secmail.net', '1secmail.org', 'dpptd.com', 'esiix.com', 'wwjmp.com', 'xojxe.com'];
+      const domain = domains[Math.floor(Math.random() * domains.length)];
+      const login = customPrefix ? customPrefix + Math.floor(Math.random() * 99) : 'dar' + Math.random().toString(36).substring(2, 10);
+      const address = `${login}@${domain}`;
+      state.mail = { provider: '1secmail', address, login, domain, createdAt: Date.now() };
+      
+    } else if (state.currentProvider === 'guerrilla') {
+      const res = await fetch('https://api.guerrillamail.com/ajax.php?f=get_email_address&lang=en');
+      const data = await res.json();
+      state.mail = { provider: 'guerrilla', address: data.email_addr, sid: data.sid_token, createdAt: Date.now() };
+      
+    } else if (state.currentProvider === 'dropmail') {
+      const query = `mutation { introduceSession { id, expiresAt, addresses { address } } }`;
+      const res = await fetch('https://dropmail.me/api/graphql/web', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query })
+      });
+      const data = await res.json();
+      if (!data.data || !data.data.introduceSession) throw new Error('Dropmail failed');
+      state.mail = { provider: 'dropmail', address: data.data.introduceSession.addresses[0].address, sid: data.data.introduceSession.id, createdAt: Date.now() };
+    }
+    
+    state.messages = []; state.knownMailIds.clear(); state.linkExpiry = null; state.mailStatus = 'connected';
+    saveSession(); renderMailUI(); startPolling();
+    showToast('Stealth inbox ready. Address auto-copied!', 'success');
+    copyText(state.mail.address, true);
+    logAction(`Mail active: ${state.mail.address}`);
+  } catch (err) {
+    showToast('Failed: ' + err.message, 'error', 5000);
+    logAction(`Error: ${err.message}`);
+    state.mailStatus = 'error';
+    renderMailUI();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function fetchMessages() {
+  if (!state.mail) return;
+  
+  const statusDot = document.getElementById('mail-status-dot');
+  const lastCheckedEl = document.getElementById('mail-last-checked');
+  
+  try {
+    let newMsgs = [];
+    
+    if (['mail.tm', 'mail.gw', 'mail.cx'].includes(state.mail.provider)) {
+      const apiBase = state.mail.apiBase || API_URLS[state.mail.provider];
+      let res = await fetch(`${apiBase}/messages?page=1`, { headers: { 'Authorization': 'Bearer ' + state.mail.token } });
+      
+      if (res.status === 401) {
+        logAction('Token expired, re-authenticating...');
+        const tokenRes = await fetch(`${apiBase}/token`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ address: state.mail.address, password: state.mail.password })
+        });
+        if (tokenRes.ok) {
+          const tokenData = await tokenRes.json();
+          state.mail.token = tokenData.token;
+          saveSession();
+          res = await fetch(`${apiBase}/messages?page=1`, { headers: { 'Authorization': 'Bearer ' + state.mail.token } });
+        } else {
+          throw new Error('Re-authentication failed.');
+        }
+      }
+      
+      if (res.status === 429) {
+        showToast('API rate limit reached. Slowing down...', 'warn');
+        state.mailStatus = 'error';
+        if (statusDot) { statusDot.classList.add('error'); }
+        return;
+      }
+      if (!res.ok) throw new Error(`API Error: ${res.status}`);
+      
+      const data = await res.json();
+      newMsgs = (data['hydra:member'] || []).map(m => ({ id: String(m.id), from: m.from?.address, fromName: m.from?.name, subject: m.subject, intro: m.intro, seen: m.seen, createdAt: m.createdAt, provider: state.mail.provider }));
+      
+    } else if (state.mail.provider === '1secmail') {
+      const res = await fetch(`https://www.1secmail.com/api/v1/?action=getMessages&login=${state.mail.login}&domain=${state.mail.domain}`);
+      const data = await res.json();
+      newMsgs = data.map(m => ({ id: String(m.id), from: m.from, fromName: m.from, subject: m.subject, intro: m.subject, seen: false, createdAt: m.date, provider: '1secmail' }));
+      
+    } else if (state.mail.provider === 'guerrilla') {
+      const res = await fetch(`https://api.guerrillamail.com/ajax.php?f=check_email&sid_token=${state.mail.sid}&seq=0`);
+      const data = await res.json();
+      newMsgs = (data.list || []).map(m => ({ id: String(m.mail_id), from: m.mail_from, fromName: m.mail_from, subject: m.mail_subject, intro: m.mail_excerpt, seen: m.mail_read !== '0', createdAt: m.mail_timestamp * 1000, provider: 'guerrilla' }));
+      
+    } else if (state.mail.provider === 'dropmail') {
+      const query = `query ($id: ID!) { session(id: $id) { mails { rawSize, fromAddr, toAddr, downloadUrl, text, headerSubject } } }`;
+      const res = await fetch('https://dropmail.me/api/graphql/web', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query, variables: { id: state.mail.sid } })
+      });
+      const data = await res.json();
+      newMsgs = (data.data?.session?.mails || []).map(m => ({ id: String(m.downloadUrl || m.rawSize), from: m.fromAddr, fromName: m.fromAddr, subject: m.headerSubject, intro: m.text?.substring(0, 50), seen: false, createdAt: Date.now(), provider: 'dropmail' }));
+    }
+    
+    state.mailStatus = 'connected';
+    if (statusDot) { statusDot.classList.remove('error'); }
+    if (lastCheckedEl) lastCheckedEl.textContent = `Last checked: ${new Date().toLocaleTimeString()}`;
+    
+    let hasNew = false;
+    newMsgs.forEach(m => {
+      if (!state.knownMailIds.has(m.id)) {
+        state.knownMailIds.add(m.id);
+        if (state.messages.length > 0) {
+          hasNew = true;
+          playNotificationSound();
+          sendNotification('New Email Received', `From: ${m.fromName || m.from}`);
+          showToast(`Instant delivery: ${m.fromName || m.from}`, 'success');
+          logAction(`New Mail from ${m.from}`);
+        }
+      }
+    });
+    
+    state.messages = newMsgs;
+    renderInbox(hasNew);
+  } catch (err) {
+    console.error('Mail fetch error:', err);
+    state.mailStatus = 'error';
+    if (statusDot) { statusDot.classList.add('error'); }
+    if (lastCheckedEl) lastCheckedEl.textContent = `Connection Error`;
+    showToast('API Error fetching mail. Provider may be offline.', 'error', 5000);
+    logAction(`Mail fetch error: ${err.message}`);
+  }
+}
+
+async function fetchMessageDetail(id) {
+  try {
+    if (['mail.tm', 'mail.gw', 'mail.cx'].includes(state.mail.provider)) {
+      const apiBase = state.mail.apiBase || API_URLS[state.mail.provider];
+      let res = await fetch(`${apiBase}/messages/${id}`, { headers: { 'Authorization': 'Bearer ' + state.mail.token } });
+      
+      if (res.status === 401) {
+        const tokenRes = await fetch(`${apiBase}/token`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ address: state.mail.address, password: state.mail.password })
+        });
+        if (tokenRes.ok) {
+          const tokenData = await tokenRes.json();
+          state.mail.token = tokenData.token;
+          saveSession();
+          res = await fetch(`${apiBase}/messages/${id}`, { headers: { 'Authorization': 'Bearer ' + state.mail.token } });
+        }
+      }
+      if (!res.ok) return null;
+      const d = await res.json();
+      return { id: String(d.id), html: d.html ? d.html.join('') : `<pre>${d.text}</pre>`, text: d.text, from: d.from, subject: d.subject, createdAt: d.createdAt };
+      
+    } else if (state.mail.provider === '1secmail') {
+      const res = await fetch(`https://www.1secmail.com/api/v1/?action=readMessage&login=${state.mail.login}&domain=${state.mail.domain}&id=${id}`);
+      const d = await res.json();
+      let htmlContent = '';
+      if (Array.isArray(d.htmlBody)) htmlContent = d.htmlBody.join('');
+      else if (typeof d.htmlBody === 'string') htmlContent = d.htmlBody;
+      else htmlContent = `<pre>${d.textBody || ''}</pre>`;
+      
+      return { id: String(d.id), html: htmlContent, text: d.textBody, from: d.from, subject: d.subject, createdAt: d.date };
+      
+    } else if (state.mail.provider === 'guerrilla') {
+      const res = await fetch(`https://api.guerrillamail.com/ajax.php?f=fetch_email&sid_token=${state.mail.sid}&email_id=${id}`);
+      const d = await res.json();
+      return { id: String(d.mail_id), html: d.mail_body, text: d.mail_body.replace(/<[^>]+>/g, ' '), from: d.mail_from, subject: d.mail_subject, createdAt: Date.now() };
+      
+    } else if (state.mail.provider === 'dropmail') {
+      const msg = state.messages.find(m => m.id === id);
+      if (msg) return { id: msg.id, html: `<pre>${msg.intro}</pre>`, text: msg.intro, from: msg.from, subject: msg.subject, createdAt: msg.createdAt };
+      return null;
+    }
+  } catch (e) { 
+    console.error("Fetch detail error:", e);
+    return null; 
+  }
+}
+
+function startPolling() {
+  if (state.pollTimer) clearInterval(state.pollTimer);
+  fetchMessages(); 
+  state.pollTimer = setInterval(fetchMessages, POLL_INTERVAL);
+}
+function stopPolling() { if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; } }
+
+function changePollInterval(val) {
+  POLL_INTERVAL = parseInt(val) * 1000;
+  if (state.mail) startPolling();
+  showToast(`Refresh interval set to ${val}s`, 'info');
+  renderMailUI();
+}
+
+function setAutoDispose(minutes) {
+  if (state.autoDisposeTimer) clearInterval(state.autoDisposeTimer);
+  if (parseInt(minutes) === 0) {
+    state.autoDisposeExpiry = null;
+    showToast('Auto-dispose disabled.', 'info');
+    renderMailUI();
+    return;
+  }
+  state.autoDisposeExpiry = Date.now() + (parseInt(minutes) * 60 * 1000);
+  showToast(`Inbox will auto-dispose in ${minutes} mins.`, 'warn');
+  logAction(`Auto-dispose set for ${minutes} mins`);
+  
+  state.autoDisposeTimer = setInterval(() => {
+    const remaining = state.autoDisposeExpiry - Date.now();
+    if (remaining <= 0) {
+      clearInterval(state.autoDisposeTimer);
+      showToast('Auto-dispose triggered. Inbox destroyed.', 'warn');
+      resetMail();
+    } else {
+      const el = document.getElementById('auto-dispose-timer');
+      if (el) el.textContent = formatTime(remaining);
+    }
+  }, 1000);
+  renderMailUI();
+}
+
+// ============== TEMP NUMBER ==============
+const COUNTRIES = [
+  { name: 'United States', flag: '🇺🇸', code: '+1', prefix: '415' }, { name: 'United Kingdom', flag: '🇬🇧', code: '+44', prefix: '7700' },
+  { name: 'Germany', flag: '🇩🇪', code: '+49', prefix: '151' }, { name: 'France', flag: '🇫🇷', code: '+33', prefix: '6' },
+  { name: 'India', flag: '🇮🇳', code: '+91', prefix: '9876' }, { name: 'Canada', flag: '🇨🇦', code: '+1', prefix: '604' },
+  { name: 'Australia', flag: '🇦🇺', code: '+61', prefix: '4' }, { name: 'Japan', flag: '🇯🇵', code: '+81', prefix: '90' },
+  { name: 'Brazil', flag: '🇧🇷', code: '+55', prefix: '11' }, { name: 'Mexico', flag: '🇲🇽', code: '+52', prefix: '55' },
+  { name: 'Russia', flag: '🇷🇺', code: '+7', prefix: '999' }, { name: 'South Africa', flag: '🇿🇦', code: '+27', prefix: '71' },
+  { name: 'UAE', flag: '🇦🇪', code: '+971', prefix: '50' }, { name: 'Singapore', flag: '🇸🇬', code: '+65', prefix: '8' },
+  { name: 'Spain', flag: '🇪🇸', code: '+34', prefix: '6' }, { name: 'Italy', flag: '🇮🇹', code: '+39', prefix: '32' },
+  { name: 'Netherlands', flag: '🇳🇱', code: '+31', prefix: '6' }, { name: 'Sweden', flag: '🇸🇪', code: '+46', prefix: '70' },
+  { name: 'Poland', flag: '🇵🇱', code: '+48', prefix: '51' }, { name: 'Turkey', flag: '🇹🇷', code: '+90', prefix: '53' }
+];
+
+const SMS_TEMPLATES = [
+  { sender: 'Google', body: 'G-{CODE} is your Google verification code.' }, { sender: 'WhatsApp', body: 'Your WhatsApp code: {CODE}' },
+  { sender: 'Telegram', body: 'Telegram code: {CODE}' }, { sender: 'Instagram', body: 'Use {CODE} to log in to Instagram.' },
+  { sender: 'TikTok', body: '[TikTok] Verification code: {CODE}' }, { sender: 'Microsoft', body: 'Microsoft security code: {CODE}' },
+  { sender: 'Amazon', body: '{CODE} is your Amazon OTP.' }, { sender: 'Netflix', body: 'Netflix verification code: {CODE}' },
+  { sender: 'Facebook', body: '{CODE} is your Facebook code.' }, { sender: 'Apple', body: 'Your Apple ID Code is: {CODE}.' }
+];
+
+function generateNumber() {
+  const btn = event.currentTarget;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Allocating...';
+  const countrySelect = document.getElementById('country-select');
+  const selectedCountry = countrySelect ? JSON.parse(countrySelect.value) : COUNTRIES[0];
+  
+  if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+  
+  setTimeout(() => {
+    const rest = Math.floor(Math.random() * 9000000 + 1000000);
+    const number = `${selectedCountry.code} ${selectedCountry.prefix} ${String(rest).substring(0,3)} ${String(rest).substring(3,7)}`;
+    state.number = { number, country: selectedCountry.name, flag: selectedCountry.flag, createdAt: Date.now(), sessionId: Math.random().toString(36).substring(2, 10) };
+    state.smsList = []; state.latestOTP = null; state.numberLinkExpiry = null;
+    saveSession(); renderNumberUI(); startNumberSimulation(state.number.sessionId);
+    showToast(`Number allocated & copied: ${number}`, 'success');
+    copyText(number, true);
+    logAction(`Number active: ${number}`);
+    btn.disabled = false;
+  }, 800);
+}
+
+function startNumberSimulation(sessionId) {
+  if (state.smsTimer) clearTimeout(state.smsTimer);
+  const firstDelay = 1500 + Math.random() * 1500;
+  setTimeout(() => { if (state.number && state.number.sessionId === sessionId) deliverSMS(sessionId); }, firstDelay);
+}
+
+function deliverSMS(sessionId) {
+  if (!state.number || state.number.sessionId !== sessionId) return;
+  const tpl = SMS_TEMPLATES[Math.floor(Math.random() * SMS_TEMPLATES.length)];
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const body = tpl.body.replace(/{CODE}/g, code);
+  state.smsList.unshift({ id: Math.random().toString(36).substring(2), sender: tpl.sender, body, code, receivedAt: new Date().toISOString() });
+  state.latestOTP = code;
+  
+  playNotificationSound();
+  sendNotification(`New SMS from ${tpl.sender}`, body);
+  showToast(`Instant SMS: ${tpl.sender} (${code})`, 'success');
+  logAction(`OTP Received: ${code} from ${tpl.sender}`);
+  
+  if (document.getElementById('number-section') && !document.getElementById('number-section').classList.contains('hidden')) {
+    renderNumberUI(true);
+  }
+  if (document.getElementById('hub-section') && !document.getElementById('hub-section').classList.contains('hidden')) {
+    renderHub();
+  }
+}
+
+function resetNumber() {
+  if (state.smsTimer) clearTimeout(state.smsTimer);
+  if (state.numberCountdownTimer) clearInterval(state.numberCountdownTimer);
+  if (state.number) {
+    state.history.unshift({ type: 'Number', value: state.number.number, time: Date.now() });
+    if (state.history.length > 5) state.history.pop();
+    logAction(`Number released: ${state.number.number}`);
+  }
+  state.number = null; state.smsList = []; state.numberLinkExpiry = null; state.latestOTP = null;
+  saveSession(); renderNumberUI();
+  showToast('Number released.', 'success');
+}
+
+// ============== AI SERVICES ==============
+async function generateAIImage() {
+  const prompt = document.getElementById('ai-img-prompt').value;
+  if(!prompt) return showToast('Please enter an image prompt.', 'error');
+  
+  state.aiImageLoading = true;
+  renderAIUI();
+  
+  try {
+    const seed = Math.floor(Math.random() * 1000000);
+    const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=512&height=512&seed=${seed}&nologo=true`;
+    
+    // Preload image
+    const img = new Image();
+    img.src = imgUrl;
+    img.onload = () => {
+      state.aiImageLoading = false;
+      state.aiImage = imgUrl;
+      renderAIUI();
+      showToast('AI Image generated!', 'success');
+      logAction(`AI Image generated: ${prompt.substring(0, 30)}...`);
+    };
+    img.onerror = () => {
+      state.aiImageLoading = false;
+      renderAIUI();
+      showToast('Failed to generate image. API may be busy.', 'error');
+    };
+  } catch(e) {
+    state.aiImageLoading = false;
+    renderAIUI();
+    showToast('Image generation failed.', 'error');
+  }
+}
+
+async function generateAIText() {
+  const prompt = document.getElementById('ai-text-prompt').value;
+  if(!prompt) return showToast('Please enter a prompt.', 'error');
+  
+  state.aiTextLoading = true;
+  state.aiText = "Generating...";
+  renderAIUI();
+  
+  try {
+    const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
+    if (!res.ok) throw new Error('API Error');
+    const text = await res.text();
+    state.aiText = text;
+    state.aiTextLoading = false;
+    renderAIUI();
+    showToast('AI Text generated!', 'success');
+    logAction(`AI Text generated: ${prompt.substring(0, 30)}...`);
+  } catch(e) {
+    state.aiText = "Error generating text. Please try again.";
+    state.aiTextLoading = false;
+    renderAIUI();
+    showToast('Text generation failed.', 'error');
+  }
+}
+
+async function fixGrammar() {
+  const text = document.getElementById('ai-grammar-input').value;
+  if(!text) return showToast('Please enter text to fix.', 'error');
+  const prompt = `Correct the grammar and polish this text, output ONLY the corrected text: "${text}"`;
+  
+  document.getElementById('ai-grammar-output').value = "Fixing...";
+  
+  try {
+    const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
+    if (!res.ok) throw new Error('API Error');
+    const fixedText = await res.text();
+    document.getElementById('ai-grammar-output').value = fixedText;
+    showToast('Grammar fixed!', 'success');
+  } catch(e) {
+    document.getElementById('ai-grammar-output').value = "Error fixing grammar.";
+    showToast('Grammar fix failed.', 'error');
+  }
+}
+
+// Browser Native TTS
+let voices = [];
+function loadVoices() {
+  voices = window.speechSynthesis.getVoices();
+  const select = document.getElementById('tts-voice');
+  if(select) {
+    select.innerHTML = voices.map(v => `<option value="${v.name}">${v.name} (${v.lang})</option>`).join('');
+  }
+}
+
+function speakText() {
+  const text = document.getElementById('tts-text').value;
+  const voiceName = document.getElementById('tts-voice').value;
+  if(!text) return showToast('Please enter text to speak.', 'error');
+  
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const voice = voices.find(v => v.name === voiceName);
+  if (voice) utterance.voice = voice;
+  window.speechSynthesis.speak(utterance);
+  showToast('Speaking...', 'info');
+}
+
+// Browser Native STT
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition;
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.onresult = (event) => {
+    let transcript = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
+    }
+    document.getElementById('stt-output').value = transcript;
+  };
+  recognition.onerror = (event) => {
+    showToast('Speech recognition error: ' + event.error, 'error');
+    toggleSTT(false);
+  };
+  recognition.onend = () => {
+    toggleSTT(false);
+  };
+}
+
+function toggleSTT(forceState) {
+  const btn = document.getElementById('stt-btn');
+  if (!recognition) return showToast('Speech-to-Text not supported in this browser.', 'error');
+  
+  const isActive = forceState !== undefined ? forceState : (btn.dataset.active === 'true');
+  
+  if (isActive) {
+    recognition.stop();
+    btn.dataset.active = 'false';
+    btn.innerHTML = '<i class="fa-solid fa-microphone mr-2"></i>Start Listening';
+    btn.classList.remove('btn-ai');
+    btn.classList.add('btn-primary');
+  } else {
+    try {
+      recognition.start();
+      btn.dataset.active = 'true';
+      btn.innerHTML = '<i class="fa-solid fa-stop mr-2"></i>Stop Listening';
+      btn.classList.remove('btn-primary');
+      btn.classList.add('btn-ai');
+    } catch(e) {
+      showToast('Already listening or permission denied.', 'error');
+    }
+  }
+}
+
+// ============== ARMORY TOOLS ==============
+const FIRST_NAMES = ["Alex", "Jordan", "Taylor", "Morgan", "Riley", "Casey", "Jamie", "Quinn", "Aiden", "Maya", "Liam", "Noah", "Emma", "Olivia", "Sophia"];
+const LAST_NAMES = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez", "Wilson", "Anderson"];
+const STREETS = ["Main St", "Oak Ave", "Pine Rd", "Maple Dr", "Cedar Ln", "Elm St", "Washington Blvd", "Sunset Blvd", "Park Ave"];
+const CITIES = [
+  { city: "New York", state: "NY", zip: "10001" }, { city: "Los Angeles", state: "CA", zip: "90001" },
+  { city: "Chicago", state: "IL", zip: "60601" }, { city: "Houston", state: "TX", zip: "77001" },
+  { city: "Miami", state: "FL", zip: "33101" }, { city: "Seattle", state: "WA", zip: "98101" },
+  { city: "Denver", state: "CO", zip: "80201" }, { city: "Boston", state: "MA", zip: "02101" }
+];
+const USER_AGENTS = [
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0",
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Mobile/15E148 Safari/604.1",
+  "Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+];
+const LOREM_WORDS = ["lorem", "ipsum", "dolor", "sit", "amet", "consectetur", "adipiscing", "elit", "sed", "do", "eiusmod", "tempor", "incididunt", "ut", "labore", "et", "dolore", "magna", "aliqua"];
+
+function generateIdentity() {
+  const fn = FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)];
+  const ln = LAST_NAMES[Math.floor(Math.random() * LAST_NAMES.length)];
+  const user = fn.toLowerCase() + "." + ln.toLowerCase() + Math.floor(Math.random() * 99);
+  const pass = Math.random().toString(36).slice(2, 10) + "!2#A" + Math.floor(Math.random() * 99);
+  const year = 1970 + Math.floor(Math.random() * 30);
+  const month = String(1 + Math.floor(Math.random() * 12)).padStart(2, '0');
+  const day = String(1 + Math.floor(Math.random() * 28)).padStart(2, '0');
+  const dob = `${year}-${month}-${day}`;
+  const avatar = `https://api.dicebear.com/7.x/avataaars/svg?seed=${user}`;
+  
+  state.identity = { firstName: fn, lastName: ln, username: user, password: pass, dob: dob, avatar: avatar };
+  saveSession(); renderArmoryUI(); renderHub();
+  showToast('New stealth identity generated.', 'success');
+  logAction(`Identity generated: ${user}`);
+}
+
+function generateAddress() {
+  const num = Math.floor(Math.random() * 9000 + 1000);
+  const street = STREETS[Math.floor(Math.random() * STREETS.length)];
+  const c = CITIES[Math.floor(Math.random() * CITIES.length)];
+  state.address = { street: `${num} ${street}`, city: c.city, state: c.state, zip: c.zip };
+  saveSession(); renderArmoryUI();
+  showToast('Fake address generated.', 'success');
+  logAction('Address generated');
+}
+
+function generateBulkEmails() {
+  const domains = ['mail.tm', 'mail.gw', 'dpptd.com', 'esiix.com', 'wwjmp.com', 'xojxe.com', 'guerrillamail.com', 'dropmail.me'];
+  const mails = [];
+  for(let i=0; i<5; i++) {
+    const login = 'dar' + Math.random().toString(36).substring(2, 10);
+    const domain = domains[Math.floor(Math.random() * domains.length)];
+    mails.push(`${login}@${domain}`);
+  }
+  state.bulkMails = mails;
+  renderArmoryUI();
+  showToast('5 Bulk emails generated.', 'success');
+  logAction('Bulk emails generated');
+}
+
+function copyAllBulk() {
+  if(!state.bulkMails || state.bulkMails.length === 0) return;
+  copyText(state.bulkMails.join('\n'));
+}
+
+function generatePassword() {
+  const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+  let pass = "";
+  for(let i=0; i<16; i++) pass += chars.charAt(Math.floor(Math.random() * chars.length));
+  copyText(pass);
+  showToast('Strong password generated & copied.', 'success');
+}
+
+function generateCreditCard() {
+  const type = Math.random() > 0.5 ? 'Visa' : 'Mastercard';
+  let num = type === 'Visa' ? '4' : '5';
+  while (num.length < 15) num += Math.floor(Math.random() * 10);
+  
+  let sum = 0, alt = true;
+  for (let i = num.length - 1; i >= 0; i--) {
+    let n = parseInt(num[i], 10);
+    if (alt) { n *= 2; if (n > 9) n -= 9; }
+    sum += n; alt = !alt;
+  }
+  const checkDigit = (10 - (sum % 10)) % 10;
+  const fullNum = num + checkDigit;
+  
+  const expiry = `${String(1 + Math.floor(Math.random() * 12)).padStart(2, '0')}/${22 + Math.floor(Math.random() * 6)}`;
+  const cvv = String(Math.floor(Math.random() * 900 + 100));
+  
+  state.card = { type, number: fullNum, expiry, cvv };
+  saveSession(); renderArmoryUI();
+  showToast('Valid CC generated (Luhn).', 'success');
+  logAction(`CC Generated: ${type} ending ${fullNum.slice(-4)}`);
+}
+
+function generateTech() {
+  const ua = USER_AGENTS[Math.floor(Math.random() * USER_AGENTS.length)];
+  const uuid = ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c =>
+    (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+  );
+  state.tech = { ua, uuid };
+  saveSession(); renderArmoryUI();
+  showToast('Tech fingerprint generated.', 'success');
+  logAction('Tech fingerprint generated');
+}
+
+function generateMAC() {
+  const hex = "0123456789ABCDEF";
+  let mac = "";
+  for(let i=0; i<6; i++) {
+    mac += hex.charAt(Math.floor(Math.random() * 16));
+    mac += hex.charAt(Math.floor(Math.random() * 16));
+    if(i < 5) mac += ":";
+  }
+  state.mac = mac;
+  saveSession(); renderArmoryUI();
+  showToast('MAC Address generated.', 'success');
+  logAction('MAC Address generated');
+}
+
+function generateIP() {
+  const ip = `${Math.floor(Math.random()*223)+1}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*254)+1}`;
+  state.ip = ip;
+  saveSession(); renderArmoryUI();
+  showToast('Random IP generated & copied.', 'success');
+  copyText(ip, true);
+  logAction(`IP generated: ${ip}`);
+}
+
+function generateCoordinates() {
+  const lat = (Math.random() * 180 - 90).toFixed(6);
+  const lng = (Math.random() * 360 - 180).toFixed(6);
+  state.coordinates = `${lat}, ${lng}`;
+  saveSession(); renderArmoryUI();
+  showToast('Coordinates generated.', 'success');
+  logAction(`Coordinates generated: ${state.coordinates}`);
+}
+
+function generateLorem() {
+  let text = "";
+  for(let i=0; i<40; i++) {
+    text += LOREM_WORDS[Math.floor(Math.random()*LOREM_WORDS.length)] + " ";
+    if(i%12===11) text += "\n";
+  }
+  text = text.charAt(0).toUpperCase() + text.slice(1);
+  copyText(text);
+  showToast('Lorem Ipsum copied to clipboard.', 'success');
+}
+
+async function generateHash() {
+  const text = document.getElementById('hash-input').value;
+  if(!text) return showToast('Please enter text to hash.', 'error');
+  try {
+    const msgBuffer = new TextEncoder().encode(text);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    document.getElementById('hash-output').value = hashHex;
+    showToast('SHA-256 Hash generated.', 'success');
+  } catch(e) {
+    showToast('Hashing failed.', 'error');
+  }
+}
+
+function encodeText(type) {
+  const input = document.getElementById('encode-input').value;
+  if(!input) return showToast('Please enter text first.', 'error');
+  try {
+    if(type === 'url') document.getElementById('encode-output').value = encodeURIComponent(input);
+    else document.getElementById('encode-output').value = btoa(input);
+    showToast(`${type.toUpperCase()} encoded.`, 'success');
+  } catch(e) { showToast('Encoding failed.', 'error'); }
+}
+
+function decodeText(type) {
+  const input = document.getElementById('encode-input').value;
+  if(!input) return showToast('Please enter text first.', 'error');
+  try {
+    if(type === 'url') document.getElementById('encode-output').value = decodeURIComponent(input);
+    else document.getElementById('encode-output').value = atob(input);
+    showToast(`${type.toUpperCase()} decoded.`, 'success');
+  } catch(e) { showToast('Decoding failed. Invalid format.', 'error'); }
+}
+
+function decodeJWT() {
+  const token = document.getElementById('jwt-input').value;
+  if(!token) return showToast('Please paste a JWT token.', 'error');
+  try {
+    const parts = token.split('.');
+    if(parts.length !== 3) throw new Error('Invalid JWT format');
+    
+    const decodeBase64Url = (str) => {
+      str = str.replace(/-/g, '+').replace(/_/g, '/');
+      return decodeURIComponent(atob(str).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+    };
+    
+    const header = JSON.parse(decodeBase64Url(parts[0]));
+    const payload = JSON.parse(decodeBase64Url(parts[1]));
+    
+    document.getElementById('jwt-output').value = JSON.stringify({ header, payload }, null, 2);
+    showToast('JWT Decoded successfully.', 'success');
+  } catch (e) {
+    document.getElementById('jwt-output').value = "Error: Invalid JWT token.";
+    showToast('Invalid JWT token.', 'error');
+  }
+}
+
+function testRegex() {
+  const pattern = document.getElementById('regex-pattern').value;
+  const flags = document.getElementById('regex-flags').value || 'g';
+  const text = document.getElementById('regex-text').value;
+  if(!pattern || !text) return showToast('Pattern and text required.', 'error');
+  
+  try {
+    const regex = new RegExp(pattern, flags);
+    const matches = text.match(regex);
+    const output = matches ? `Matches found (${matches.length}):\n${matches.join('\n')}` : 'No matches found.';
+    document.getElementById('regex-output').value = output;
+    showToast('Regex test completed.', 'success');
+  } catch(e) {
+    document.getElementById('regex-output').value = `Regex Error: ${e.message}`;
+    showToast('Invalid Regex pattern.', 'error');
+  }
+}
+
+function formatJSON() {
+  const input = document.getElementById('json-input').value;
+  if(!input) return showToast('Please paste JSON first.', 'error');
+  try {
+    const parsed = JSON.parse(input);
+    document.getElementById('json-output').value = JSON.stringify(parsed, null, 2);
+    showToast('JSON formatted successfully.', 'success');
+  } catch(e) {
+    document.getElementById('json-output').value = `Invalid JSON: ${e.message}`;
+    showToast('Invalid JSON format.', 'error');
+  }
+}
+
+function convertBase(format) {
+  const input = document.getElementById('convert-input').value;
+  if(!input) return showToast('Please enter text first.', 'error');
+  try {
+    let output = '';
+    if(format === 'toHex') {
+      for(let i=0; i<input.length; i++) output += input.charCodeAt(i).toString(16).padStart(2, '0') + ' ';
+    } else if(format === 'toBin') {
+      for(let i=0; i<input.length; i++) output += input.charCodeAt(i).toString(2).padStart(8, '0') + ' ';
+    } else if(format === 'toString') {
+      const hexStr = input.replace(/\s/g, '');
+      for(let i=0; i<hexStr.length; i+=2) output += String.fromCharCode(parseInt(hexStr.substr(i, 2), 16));
+    }
+    document.getElementById('convert-output').value = output.trim();
+    showToast(`Converted to ${format.replace('to', '')}.`, 'success');
+  } catch(e) {
+    showToast('Conversion failed.', 'error');
+  }
+}
+
+// ============== ARCHIVE & MODALS ==============
+function archiveMessage(id) {
+  const msg = state.messages.find(m => m.id === String(id));
+  if (!msg) return showToast('Message not found.', 'error');
+  if (state.archive.some(m => m.id === msg.id)) return showToast('Already archived.', 'info');
+  state.archive.unshift({ ...msg, archivedAt: Date.now() });
+  saveSession();
+  showToast('Message archived locally.', 'success');
+  logAction(`Archived mail from ${msg.from}`);
+}
+
+function downloadMessage(html, subject) {
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `${subject || 'email'}.html`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Email downloaded.', 'success');
+}
+
+function replyToMessage(from, subject) {
+  const replySubject = subject.startsWith('Re: ') ? subject : `Re: ${subject}`;
+  const body = `\n\n--- Original Message ---\nFrom: ${from}\nSubject: ${subject}`;
+  const mailtoLink = `mailto:${from}?subject=${encodeURIComponent(replySubject)}&body=${encodeURIComponent(body)}`;
+  window.location.href = mailtoLink;
+  showToast('Opening default mail client to reply...', 'info');
+  logAction(`Reply initiated to ${from}`);
+}
+
+function showQRModal(data, title) {
+  const modal = document.getElementById('modal-container');
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&bgcolor=0a0a0f&color=ff6b1a&data=${encodeURIComponent(data)}`;
+  modal.innerHTML = `
+    <div class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+      <div class="glass max-w-md w-full overflow-hidden fade-in glow-border">
+        <div class="p-5 border-b border-white/10 flex items-center justify-between">
+          <span class="text-[10px] mono text-[var(--accent)] tracking-widest">${title || 'QR_CODE'}</span>
+          <button onclick="closeModal()" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="p-6 flex flex-col items-center">
+          <img src="${qrUrl}" alt="QR Code" class="w-64 h-64 rounded-lg bg-white/5 p-2 mb-4">
+          <div class="copy-input rounded-lg px-3 py-2 w-full text-xs break-all max-h-20 overflow-y-auto mb-3">${data}</div>
+          <button onclick="copyText('${data}')" class="btn-primary w-full px-4 py-2.5 rounded-lg text-sm"><i class="fa-solid fa-copy mr-2"></i>Copy Data</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============== SHARE LINKS ==============
+function generateShareLink() {
+  if (!state.mail) return;
+  const payload = { ...state.mail, exp: Date.now() + LINK_DURATION, type: 'mail' };
+  const encoded = btoa(JSON.stringify(payload));
+  const link = `${window.location.origin}${window.location.pathname}#s=${encoded}`;
+  state.linkExpiry = payload.exp;
+  saveSession(); renderMailUI(); startCountdown('mail');
+  showToast('3-min stealth link generated.', 'success');
+  setTimeout(() => copyText(link), 300);
+  logAction('Share link generated');
+}
+
+function generateNumberLink() {
+  if (!state.number) return;
+  const payload = { n: state.number.number, country: state.number.country, flag: state.number.flag, exp: Date.now() + LINK_DURATION, type: 'number', session: state.number.sessionId };
+  const encoded = btoa(JSON.stringify(payload));
+  const link = `${window.location.origin}${window.location.pathname}#s=${encoded}`;
+  state.numberLinkExpiry = payload.exp;
+  renderNumberUI(); startCountdown('number');
+  showToast('3-min stealth link generated.', 'success');
+  setTimeout(() => copyText(link), 300);
+  logAction('Number link generated');
+}
+
+function startCountdown(type) {
+  const key = type === 'mail' ? 'countdownTimer' : 'numberCountdownTimer';
+  const expiryKey = type === 'mail' ? 'linkExpiry' : 'numberLinkExpiry';
+  if (state[key]) clearInterval(state[key]);
+  state[key] = setInterval(() => {
+    const remaining = state[expiryKey] - Date.now();
+    if (remaining <= 0) {
+      clearInterval(state[key]); state[expiryKey] = null;
+      if (type === 'mail') renderMailUI(); else renderNumberUI();
+      showToast('Link expired.', 'warn'); return;
+    }
+    updateCountdownUI(type, remaining);
+  }, 1000);
+}
+
+function updateCountdownUI(type, remaining) {
+  const timeEl = document.getElementById(`${type}-countdown-time`);
+  const barEl = document.getElementById(`${type}-countdown-bar`);
+  const ringEl = document.getElementById(`${type}-countdown-ring`);
+  if (timeEl) timeEl.textContent = formatTime(remaining);
+  if (barEl) barEl.style.width = `${(remaining / LINK_DURATION) * 100}%`;
+  if (ringEl) {
+    const circumference = 2 * Math.PI * 26;
+    const offset = circumference - (remaining / LINK_DURATION) * circumference;
+    ringEl.style.strokeDashoffset = offset;
+  }
+}
+
+// ============== SESSION ==============
+function saveSession() {
+  try {
+    localStorage.setItem('dar_temp_session', JSON.stringify({
+      mail: state.mail, linkExpiry: state.linkExpiry,
+      number: state.number, numberLinkExpiry: state.numberLinkExpiry,
+      archive: state.archive, identity: state.identity,
+      address: state.address, history: state.history,
+      bulkMails: state.bulkMails, card: state.card, tech: state.tech, mac: state.mac, ip: state.ip, coordinates: state.coordinates,
+      savedAt: Date.now()
+    }));
+  } catch (e) {}
+}
+
+function loadSession() {
+  try {
+    const saved = localStorage.getItem('dar_temp_session');
+    if (!saved) return false;
+    const data = JSON.parse(saved);
+    if (Date.now() - (data.savedAt || 0) > 60 * 60 * 1000) {
+      localStorage.removeItem('dar_temp_session'); return false;
+    }
+    state.mail = data.mail || null;
+    state.linkExpiry = data.linkExpiry && data.linkExpiry > Date.now() ? data.linkExpiry : null;
+    state.number = data.number || null;
+    state.numberLinkExpiry = data.numberLinkExpiry && data.numberLinkExpiry > Date.now() ? data.numberLinkExpiry : null;
+    state.archive = data.archive || [];
+    state.identity = data.identity || null;
+    state.address = data.address || null;
+    state.history = data.history || [];
+    state.bulkMails = data.bulkMails || [];
+    state.card = data.card || null;
+    state.tech = data.tech || null;
+    state.mac = data.mac || null;
+    state.ip = data.ip || null;
+    state.coordinates = data.coordinates || null;
+    return true;
+  } catch (e) { return false; }
+}
+
+function exportSession() {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `dar_session_${Date.now()}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Session exported successfully.', 'success');
+  logAction('Session exported to JSON');
+}
+
+function checkSharedSession() {
+  const hash = window.location.hash;
+  if (hash.startsWith('#s=')) {
+    const encoded = hash.substring(3);
+    try {
+      const payload = JSON.parse(atob(encoded));
+      if (payload.exp < Date.now()) {
+        showToast('This shared link has expired.', 'error', 5000);
+        history.replaceState(null, '', window.location.pathname); return false;
+      }
+      if (payload.type === 'mail') {
+        state.mail = payload; delete state.mail.exp; delete state.mail.type;
+        state.mail.createdAt = Date.now(); state.linkExpiry = payload.exp;
+        switchTab('mail'); renderMailUI(); startPolling(); fetchMessages(); startCountdown('mail');
+        showToast('Shared inbox active.', 'success');
+      } else if (payload.type === 'number') {
+        state.number = { number: payload.n, country: payload.country, flag: payload.flag, createdAt: Date.now(), sessionId: payload.session };
+        state.numberLinkExpiry = payload.exp;
+        switchTab('number'); renderNumberUI(); startNumberSimulation(payload.session); startCountdown('number');
+      }
+      history.replaceState(null, '', window.location.pathname);
+      return true;
+    } catch (e) {
+      showToast('Invalid shared link.', 'error');
+      history.replaceState(null, '', window.location.pathname);
+    }
+  }
+  return false;
+}
+
+function resetMail() {
+  stopPolling();
+  if (state.countdownTimer) clearInterval(state.countdownTimer);
+  if (state.autoDisposeTimer) clearInterval(state.autoDisposeTimer);
+  state.autoDisposeExpiry = null;
+  if (state.mail) {
+    state.history.unshift({ type: 'Email', value: state.mail.address, time: Date.now() });
+    if (state.history.length > 5) state.history.pop();
+    logAction(`Mail disposed: ${state.mail.address}`);
+  }
+  state.mail = null; state.messages = []; state.linkExpiry = null; state.knownMailIds.clear(); state.mailStatus = 'idle';
+  saveSession(); renderMailUI(); renderHub();
+  showToast('Inbox disposed permanently.', 'success');
+}
+
+// ============== RENDER HUB ==============
+function renderHubTerminal() {
+  const term = document.getElementById('hub-terminal');
+  if(!term) return;
+  term.innerHTML = state.logs.length === 0 ? `<div class="text-[var(--muted)]">> Awaiting system events...</div>` : state.logs.map(l => `<div class="terminal-line"><span class="text-[var(--accent)]">[${l.time}]</span> <span class="text-[var(--muted)]">${l.msg}</span></div>`).join('');
+}
+
+function renderHub() {
+  const section = document.getElementById('hub-section');
+  const mailActive = state.mail ? state.mail.address : null;
+  const numActive = state.number ? state.number.number : null;
+  const idActive = state.identity ? state.identity.username : null;
+
+  section.innerHTML = `
+    <div class="glass p-6 mb-6 fade-in glow-border text-center relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-r from-orange-500/10 via-purple-500/10 to-cyan-500/10 animate-pulse"></div>
+      <div class="relative z-10">
+        <h2 class="display text-3xl md:text-4xl font-black mb-2 gradient-text">Greetings from Dar Ajaz</h2>
+        <p class="text-[var(--muted)] text-sm md:text-base">Welcome to the ultimate stealth & AI command center. Your privacy is our priority.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 fade-in mb-5">
+      <div class="glass p-6 glow-border flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-[10px] mono text-[var(--muted)] tracking-widest">TEMP MAIL</span>
+            <i class="fa-solid fa-envelope text-[var(--accent)]"></i>
+          </div>
+          ${mailActive ? `
+            <div class="copy-input rounded-lg px-4 py-3 mb-4 break-all text-sm">${mailActive}</div>
+            <div class="text-xs text-[var(--success)] flex items-center gap-2 mb-4"><span class="pulse-dot"></span>LISTENING (${POLL_INTERVAL/1000}s)</div>
+          ` : `<p class="text-[var(--muted)] text-sm mb-4">No active mail. Generate one to receive OTPs.</p>`}
+        </div>
+        <button onclick="switchTab('mail')" class="btn-ghost px-4 py-2.5 rounded-lg text-sm">${mailActive ? 'View Inbox' : 'Generate Mail'}</button>
+      </div>
+
+      <div class="glass p-6 glow-border flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-[10px] mono text-[var(--muted)] tracking-widest">TEMP NUMBER</span>
+            <i class="fa-solid fa-mobile-screen text-[var(--accent)]"></i>
+          </div>
+          ${numActive ? `
+            <div class="copy-input rounded-lg px-4 py-3 mb-4 break-all text-sm">${state.number.flag} ${numActive}</div>
+            ${state.latestOTP ? `<div class="text-center mb-4"><div class="text-[10px] mono text-[var(--accent-2)] mb-2">LATEST OTP</div><div class="code-badge text-xl">${state.latestOTP}</div></div>` : '<div class="text-xs text-[var(--success)] flex items-center gap-2 mb-4"><span class="pulse-dot"></span>WAITING FOR SMS</div>'}
+          ` : `<p class="text-[var(--muted)] text-sm mb-4">No active number. Generate one to receive SMS.</p>`}
+        </div>
+        <button onclick="switchTab('number')" class="btn-ghost px-4 py-2.5 rounded-lg text-sm">${numActive ? 'View SMS' : 'Generate Number'}</button>
+      </div>
+
+      <div class="glass p-6 glow-border flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-[10px] mono text-[var(--muted)] tracking-widest">AI & STEALTH TOOLS</span>
+            <i class="fa-solid fa-brain text-[var(--accent-3)]"></i>
+          </div>
+          <p class="text-[var(--muted)] text-sm mb-4">Access AI generators, developer tools, and stealth identities.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="switchTab('ai')" class="btn-ai px-4 py-2.5 rounded-lg text-sm flex-1">AI Hub</button>
+          <button onclick="switchTab('armory')" class="btn-ghost px-4 py-2.5 rounded-lg text-sm flex-1">Armory</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass p-6 glow-border">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-terminal text-[var(--accent)]"></i>System Log</h3>
+        <span class="text-[10px] mono text-[var(--muted)] tracking-widest">REAL-TIME EVENTS</span>
+      </div>
+      <div id="hub-terminal" class="bg-black/40 rounded-lg p-4 h-48 overflow-y-auto mono text-xs space-y-1">
+        ${state.logs.length === 0 ? `<div class="text-[var(--muted)]">> Awaiting system events...</div>` : state.logs.map(l => `<div class="terminal-line"><span class="text-[var(--accent)]">[${l.time}]</span> <span class="text-[var(--muted)]">${l.msg}</span></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="glass p-6 mt-6 border border-red-500/20 bg-red-500/5">
+      <h3 class="text-lg font-bold flex items-center gap-2 mb-3 text-red-400"><i class="fa-solid fa-triangle-exclamation"></i>Disclaimer & Usage Terms</h3>
+      <p class="text-xs text-[var(--muted)] leading-relaxed">
+        DAR TEMP SERVICES is an educational and privacy-protection tool intended strictly for software testing, quality assurance, and safeguarding personal data against unauthorized brokers. Generated identities, addresses, and credit cards are mathematically valid but entirely fictitious. They will not process real transactions. Any misuse of this tool for fraudulent activities, unauthorized access, or illegal operations is strictly prohibited. By using this service, you accept full responsibility for your actions.
+      </p>
+    </div>
+  `;
+}
+
+// ============== RENDER MAIL ==============
+function renderMailUI() {
+  const section = document.getElementById('mail-section');
+  if (!state.mail) {
+    section.innerHTML = `
+      <div class="glass p-8 md:p-12 text-center fade-in glow-border relative overflow-hidden">
+        <div class="w-24 h-24 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-orange-500/20 to-red-500/20 flex items-center justify-center border border-orange-500/30 relative">
+          <i class="fa-solid fa-envelope-open-text text-4xl text-orange-400"></i>
+        </div>
+        <h3 class="display text-3xl font-black mb-3">Stealth Mail Dashboard</h3>
+        <p class="text-[var(--muted)] mb-2 max-w-md mx-auto">High-speed real email delivery. Auto-copies on generation for instant pasting.</p>
+        
+        <div class="flex justify-center gap-2 my-6 flex-wrap">
+          <div class="provider-chip active px-4 py-2 rounded-lg cursor-pointer text-sm" onclick="selectProvider('mail.tm')">Mail.tm</div>
+          <div class="provider-chip px-4 py-2 rounded-lg cursor-pointer text-sm" onclick="selectProvider('mail.gw')">Mail.gw</div>
+          <div class="provider-chip px-4 py-2 rounded-lg cursor-pointer text-sm" onclick="selectProvider('mail.cx')">Mail.cx</div>
+          <div class="provider-chip px-4 py-2 rounded-lg cursor-pointer text-sm" onclick="selectProvider('1secmail')">1secmail</div>
+          <div class="provider-chip px-4 py-2 rounded-lg cursor-pointer text-sm" onclick="selectProvider('dropmail')">Dropmail</div>
+          <div class="provider-chip px-4 py-2 rounded-lg cursor-pointer text-sm" onclick="selectProvider('guerrilla')">Guerrilla</div>
+        </div>
+        
+        <div class="max-w-xs mx-auto my-6 text-left">
+          <label class="text-xs mono text-[var(--muted)] tracking-widest mb-2 block">CUSTOM USERNAME (OPTIONAL)</label>
+          <input type="text" id="custom-prefix" placeholder="e.g., john.doe">
+          <label class="text-xs mono text-[var(--muted)] tracking-widest mb-2 block mt-4">REFRESH INTERVAL</label>
+          <select onchange="changePollInterval(this.value)">
+            <option value="5">5 Seconds (Recommended)</option>
+            <option value="3">3 Seconds (Fast)</option>
+            <option value="10">10 Seconds (Slow)</option>
+          </select>
+        </div>
+        
+        <div class="inline-block mb-8"><span class="badge-demo" style="background: rgba(0,217,126,0.12); border-color: rgba(0,217,126,0.4); color: var(--success);">REAL DELIVERY // 6 API ENGINES</span></div>
+        <div class="mb-8">
+          <button onclick="createTempMail()" class="btn-primary px-8 py-4 rounded-xl text-base">
+            <i class="fa-solid fa-bolt mr-2"></i>Generate & Auto-Copy
+          </button>
+        </div>
+      </div>
+    `;
+  } else {
+    section.innerHTML = `
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5 fade-in">
+        <div class="lg:col-span-2 flex flex-col gap-5">
+          <div class="glass p-6 glow-border">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-[10px] mono text-[var(--muted)] tracking-widest">STEALTH_ADDRESS // ${state.mail.provider}</span>
+              <div class="flex items-center gap-2">
+                <button onclick="showQRModal('${state.mail.address}', 'EMAIL_QR')" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center text-xs"><i class="fa-solid fa-qrcode"></i></button>
+                <span class="text-[10px] mono text-[var(--success)] flex items-center gap-2 tracking-widest">
+                  <span id="mail-status-dot" class="pulse-dot ${state.mailStatus === 'error' ? 'error' : ''}"></span>
+                  ${state.mailStatus === 'error' ? 'ERROR' : 'LISTENING'}
+                </span>
+              </div>
+            </div>
+            <div class="copy-input rounded-lg px-4 py-3 mb-4 break-all text-sm">${state.mail.address}</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copyText('${state.mail.address}')" class="btn-ghost px-4 py-2.5 rounded-lg text-sm flex-1 min-w-[80px]"><i class="fa-solid fa-copy mr-1.5"></i>Copy</button>
+              <button onclick="fetchMessages()" class="btn-ghost px-4 py-2.5 rounded-lg text-sm flex-1 min-w-[80px]"><i class="fa-solid fa-arrows-rotate mr-1.5"></i>Refresh</button>
+              <button onclick="resetMail()" class="btn-ghost px-4 py-2.5 rounded-lg text-sm flex-1 min-w-[80px]"><i class="fa-solid fa-trash mr-1.5"></i>Dispose</button>
+            </div>
+            
+            <div class="mt-4 pt-4 border-t border-white/5 flex flex-col gap-3">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[var(--muted)] mono">LAST CHECKED</span>
+                <span id="mail-last-checked" class="text-[var(--muted)] mono">Never</span>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[var(--muted)] mono">REFRESH RATE</span>
+                <span class="text-[var(--accent-2)] mono">EVERY ${POLL_INTERVAL/1000}s</span>
+              </div>
+              
+              <div class="flex flex-col gap-2 mt-2 p-3 bg-black/20 rounded-lg">
+                <label class="text-[10px] mono text-[var(--muted)] tracking-widest">AUTO-DISPOSE INBOX</label>
+                <div class="flex items-center gap-2">
+                  <select onchange="setAutoDispose(this.value)" class="text-xs flex-1">
+                    <option value="0" ${!state.autoDisposeExpiry ? 'selected' : ''}>Off</option>
+                    <option value="3" ${state.autoDisposeExpiry ? 'selected' : ''}>3 Minutes</option>
+                    <option value="5">5 Minutes</option>
+                    <option value="7">7 Minutes</option>
+                    <option value="10">10 Minutes</option>
+                    <option value="15">15 Minutes</option>
+                    <option value="30">30 Minutes</option>
+                    <option value="60">60 Minutes</option>
+                  </select>
+                  ${state.autoDisposeExpiry ? `<span id="auto-dispose-timer" class="text-xs mono text-[var(--danger)] font-bold whitespace-nowrap">${formatTime(state.autoDisposeExpiry - Date.now())}</span>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="glass p-6 glow-border relative">${state.linkExpiry && state.linkExpiry > Date.now() ? renderLinkActive('mail') : renderLinkEmpty('mail')}</div>
+        </div>
+        
+        <div class="lg:col-span-3 glass p-6 glow-border flex flex-col" style="min-height: 400px; max-height: 70vh;">
+          <div class="flex items-center justify-between mb-5 pb-4 border-b border-white/5 gap-4">
+            <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-inbox text-[var(--accent)]"></i>Inbox ${state.messages.length > 0 ? `<span class="text-xs mono text-[var(--muted)] bg-white/5 px-2 py-0.5 rounded">${state.messages.length}</span>` : ''}</h3>
+            <input type="text" id="mail-search" placeholder="Search inbox..." class="text-xs w-32 md:w-48" onkeyup="filterInbox()">
+          </div>
+          <div id="inbox-list" class="flex-1 overflow-y-auto pr-2">${renderInbox()}</div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function filterInbox() {
+  const term = document.getElementById('mail-search').value.toLowerCase();
+  const filtered = state.messages.filter(m => 
+    (m.subject || '').toLowerCase().includes(term) || 
+    (m.from || '').toLowerCase().includes(term) || 
+    (m.intro || '').toLowerCase().includes(term)
+  );
+  document.getElementById('inbox-list').innerHTML = filtered.map((msg, index) => {
+    const code = extractCode(msg.intro || '', '');
+    return `
+      <div class="message-card ${!msg.seen ? 'unread' : ''} glass-2 p-4 mb-2 rounded-lg" onclick="openMessage('${msg.id}')">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              ${!msg.seen ? '<span class="w-2 h-2 rounded-full bg-[var(--accent-2)] flex-shrink-0"></span>' : ''}
+              <span class="font-semibold text-sm truncate">${msg.fromName || msg.from || 'Unknown'}</span>
+              ${code ? `<span class="code-badge text-xs" style="padding:2px 8px; letter-spacing:1px;">${code}</span>` : ''}
+            </div>
+            <div class="text-sm text-[var(--fg)] truncate mb-0.5">${msg.subject || '(no subject)'}</div>
+            <div class="text-xs text-[var(--muted)] truncate">${msg.intro || ''}</div>
+          </div>
+          <div class="text-[10px] text-[var(--muted)] mono whitespace-nowrap flex-shrink-0">${timeAgo(msg.createdAt)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectProvider(p) {
+  state.currentProvider = p;
+  document.querySelectorAll('.provider-chip').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+
+function renderLinkEmpty(type) {
+  const label = type === 'mail' ? 'Email Link' : 'Number Link';
+  const action = type === 'mail' ? 'generateShareLink()' : 'generateNumberLink()';
+  return `
+    <div class="text-center py-4">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-center">
+        <i class="fa-solid fa-link text-2xl text-orange-400"></i>
+      </div>
+      <h4 class="font-semibold mb-1">Dedicated ${label}</h4>
+      <p class="text-xs text-[var(--muted)] mb-4 max-w-xs mx-auto">Share access to this inbox. Expires in 3 minutes.</p>
+      <button onclick="${action}" class="btn-primary px-6 py-3 rounded-lg text-sm"><i class="fa-solid fa-link mr-2"></i>Generate 3-min Link</button>
+    </div>
+  `;
+}
+
+function renderLinkActive(type) {
+  const payload = type === 'mail'
+    ? { ...state.mail, exp: state.linkExpiry, type: 'mail' }
+    : { n: state.number.number, country: state.number.country, flag: state.number.flag, exp: state.numberLinkExpiry, type: 'number', session: state.number.sessionId };
+  const encoded = btoa(JSON.stringify(payload));
+  const link = `${window.location.origin}${window.location.pathname}#s=${encoded}`;
+  const display = type === 'mail' ? state.mail.address : state.number.number;
+  const expiry = type === 'mail' ? state.linkExpiry : state.numberLinkExpiry;
+  const remaining = expiry - Date.now();
+  const circ = 2 * Math.PI * 26;
+  const offset = circ - (remaining / LINK_DURATION) * circ;
+  
+  return `
+    <div class="flex items-start justify-between mb-3">
+      <span class="text-[10px] mono text-[var(--accent)] tracking-widest">DEDICATED_LINK</span>
+      <div class="flex gap-2">
+        <button onclick="showQRModal('${link}', 'SHARE_LINK_QR')" class="btn-ghost w-7 h-7 rounded-md flex items-center justify-center text-[10px]"><i class="fa-solid fa-qrcode"></i></button>
+        <span class="badge-demo">EXPIRES</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-4 mb-4">
+      <div class="relative flex-shrink-0">
+        <svg width="64" height="64" class="countdown-ring">
+          <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4"/>
+          <circle id="${type}-countdown-ring" cx="32" cy="32" r="26" fill="none" stroke="url(#grad-${type})" stroke-width="4" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>
+          <defs><linearGradient id="grad-${type}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff6b1a"/><stop offset="100%" stop-color="#ff3b5c"/></linearGradient></defs>
+        </svg>
+        <div class="absolute inset-0 flex items-center justify-center"><span id="${type}-countdown-time" class="text-xs mono font-bold text-[var(--accent)]">${formatTime(remaining)}</span></div>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="text-xs text-[var(--muted)] mb-1">Active for:</div>
+        <div class="text-sm font-mono text-[var(--accent-2)] truncate">${display}</div>
+      </div>
+    </div>
+    <div class="progress-bar mb-4"><div id="${type}-countdown-bar" class="progress-fill" style="width: ${(remaining / LINK_DURATION) * 100}%"></div></div>
+    <div class="copy-input rounded-lg px-3 py-2 mb-3 text-xs break-all max-h-20 overflow-y-auto">${link}</div>
+    <div class="flex gap-2">
+      <button onclick="copyText('${link}')" class="btn-primary px-4 py-2 rounded-lg text-xs flex-1"><i class="fa-solid fa-copy mr-1.5"></i>Copy Link</button>
+      <button onclick="window.open('${link}', '_blank')" class="btn-ghost px-4 py-2 rounded-lg text-xs"><i class="fa-solid fa-external-link"></i></button>
+    </div>
+  `;
+}
+
+function renderInbox(flashLatest = false) {
+  if (!state.messages || state.messages.length === 0) {
+    return `<div class="text-center py-16 h-full flex flex-col items-center justify-center"><div class="w-16 h-16 mb-3 rounded-full bg-white/5 flex items-center justify-center"><i class="fa-solid fa-satellite-dish text-3xl text-[var(--muted)]"></i></div><p class="text-[var(--muted)] text-sm">Listening for incoming mail...</p><p class="text-xs text-[var(--muted)] mt-1 mono">Register on any site using your address</p></div>`;
+  }
+  return state.messages.map((msg, index) => {
+    const code = extractCode(msg.intro || '', '');
+    const isLatest = flashLatest && index === 0;
+    return `
+      <div class="message-card ${!msg.seen ? 'unread' : ''} ${isLatest ? 'flash-new' : ''} glass-2 p-4 mb-2 rounded-lg" onclick="openMessage('${msg.id}')">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              ${!msg.seen ? '<span class="w-2 h-2 rounded-full bg-[var(--accent-2)] flex-shrink-0"></span>' : ''}
+              <span class="font-semibold text-sm truncate">${msg.fromName || msg.from || 'Unknown'}</span>
+              ${code ? `<span class="code-badge text-xs" style="padding:2px 8px; letter-spacing:1px;">${code}</span>` : ''}
+            </div>
+            <div class="text-sm text-[var(--fg)] truncate mb-0.5">${msg.subject || '(no subject)'}</div>
+            <div class="text-xs text-[var(--muted)] truncate">${msg.intro || ''}</div>
+          </div>
+          <div class="text-[10px] text-[var(--muted)] mono whitespace-nowrap flex-shrink-0">${timeAgo(msg.createdAt)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function openMessage(id) {
+  const modal = document.getElementById('modal-container');
+  modal.innerHTML = `<div class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()"><div class="glass max-w-2xl w-full max-h-[80vh] overflow-hidden flex flex-col fade-in glow-border"><div class="p-5 border-b border-white/10 flex items-center justify-between"><span class="text-[10px] mono text-[var(--accent)] tracking-widest">MESSAGE_DETAIL</span><button onclick="closeModal()" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div><div class="p-6 overflow-y-auto"><div class="text-center py-8"><i class="fa-solid fa-circle-notch fa-spin text-3xl text-[var(--accent)]"></i><p class="text-sm text-[var(--muted)] mt-3">Decrypting message...</p></div></div></div></div>`;
+  const detail = await fetchMessageDetail(id);
+  if (!detail) { closeModal(); showToast('Failed to load message.', 'error'); return; }
+  const code = extractCode(detail.text, detail.html);
+  const safeHtml = detail.html.replace(/'/g, "\\'").replace(/"/g, '\\"');
+  const safeSubj = (detail.subject || 'email').replace(/'/g, "\\'").replace(/"/g, '\\"');
+  const safeFrom = (detail.from || 'unknown').replace(/'/g, "\\'").replace(/"/g, '\\"');
+  
+  modal.innerHTML = `
+    <div class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+      <div class="glass max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col fade-in glow-border">
+        <div class="p-5 border-b border-white/10 flex items-center justify-between">
+          <span class="text-[10px] mono text-[var(--accent)] tracking-widest">MESSAGE_DETAIL</span>
+          <div class="flex gap-2">
+            <button onclick="replyToMessage('${safeFrom}', '${safeSubj}')" class="btn-primary px-3 py-1.5 rounded-md text-xs"><i class="fa-solid fa-reply mr-1"></i>Reply</button>
+            <button onclick="archiveMessage('${detail.id}')" class="btn-ghost px-3 py-1.5 rounded-md text-xs"><i class="fa-solid fa-bookmark mr-1"></i>Archive</button>
+            <button onclick='downloadMessage("${safeHtml}", "${safeSubj}")' class="btn-ghost px-3 py-1.5 rounded-md text-xs"><i class="fa-solid fa-download mr-1"></i>Download</button>
+            <button onclick="closeModal()" class="btn-ghost w-8 h-8 rounded-md flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+        <div class="p-6 overflow-y-auto flex-1">
+          <div class="mb-5 pb-5 border-b border-white/5">
+            <h3 class="text-xl font-bold mb-3">${detail.subject || '(no subject)'}</h3>
+            <div class="flex items-center gap-3 text-sm">
+              <div class="w-9 h-9 rounded-full bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center text-black font-bold">${(detail.from || '?')[0].toUpperCase()}</div>
+              <div>
+                <div class="font-semibold">${detail.from}</div>
+                <div class="text-xs text-[var(--muted)] mono">→ ${state.mail.address}</div>
+              </div>
+            </div>
+          </div>
+          ${code ? `<div class="glass-2 p-4 mb-5 text-center" style="border-color: rgba(0,240,255,0.3);"><div class="text-[10px] mono text-[var(--accent-2)] tracking-widest mb-2">DETECTED VERIFICATION CODE</div><div class="code-badge text-xl">${code}</div><button onclick="copyText('${code}')" class="btn-primary mt-3 px-4 py-1.5 rounded text-xs"><i class="fa-solid fa-copy mr-1"></i>Copy Code</button></div>` : ''}
+          <div class="prose prose-invert max-w-none text-sm leading-relaxed">${detail.html}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============== RENDER NUMBER ==============
+function renderNumberUI(flashLatest = false) {
+  const section = document.getElementById('number-section');
+  if (!state.number) {
+    let options = COUNTRIES.map(c => `<option value='${JSON.stringify(c)}'>${c.flag} ${c.name} (${c.code})</option>`).join('');
+    section.innerHTML = `
+      <div class="glass p-8 md:p-12 text-center fade-in glow-border relative overflow-hidden">
+        <div class="w-24 h-24 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20 flex items-center justify-center border border-cyan-500/30 relative">
+          <i class="fa-solid fa-mobile-screen-button text-4xl text-cyan-400"></i>
+        </div>
+        <h3 class="display text-3xl font-black mb-3">Temp Number Dashboard</h3>
+        <p class="text-[var(--muted)] mb-2 max-w-md mx-auto">Disposable phone number for SMS verification. OTP arrives in &lt;3 seconds.</p>
+        
+        <div class="max-w-xs mx-auto my-6 text-left">
+          <label class="text-xs mono text-[var(--muted)] tracking-widest mb-2 block">SELECT COUNTRY</label>
+          <select id="country-select">${options}</select>
+        </div>
+        
+        <div class="inline-block mb-8"><span class="badge-demo">FAST OTP SIM // &lt;3s DELIVERY</span></div>
+        <div class="mb-8">
+          <button onclick="generateNumber()" class="btn-primary px-8 py-4 rounded-xl text-base"><i class="fa-solid fa-bolt mr-2"></i>Generate & Auto-Copy</button>
+        </div>
+      </div>
+    `;
+  } else {
+    section.innerHTML = `
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5 fade-in">
+        <div class="lg:col-span-2 flex flex-col gap-5">
+          <div class="glass p-6 glow-border">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-[10px] mono text-[var(--muted)] tracking-widest">PHONE_NUMBER</span>
+              <div class="flex items-center gap-2">
+                <button onclick="showQRModal('${state.number.number}', 'NUMBER_QR')" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center text-xs"><i class="fa-solid fa-qrcode"></i></button>
+                <span class="text-[10px] mono text-[var(--success)] flex items-center gap-1.5 tracking-widest"><span class="pulse-dot"></span>LISTENING</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-12 h-9 rounded bg-gradient-to-br from-cyan-500/30 to-blue-500/30 border border-cyan-500/40 flex items-center justify-center text-lg">${state.number.flag}</div>
+              <div class="copy-input rounded-lg px-4 py-3 flex-1 text-base font-bold tracking-wider">${state.number.number}</div>
+            </div>
+            <div class="text-xs text-[var(--muted)] mb-4 mono">${state.number.country} • Session: ${state.number.sessionId}</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copyText('${state.number.number}')" class="btn-ghost px-4 py-2.5 rounded-lg text-sm flex-1 min-w-[80px]"><i class="fa-solid fa-copy mr-1.5"></i>Copy</button>
+              <button onclick="deliverSMS('${state.number.sessionId}')" class="btn-ghost px-4 py-2.5 rounded-lg text-sm flex-1 min-w-[80px]"><i class="fa-solid fa-paper-plane mr-1.5"></i>Test SMS</button>
+              <button onclick="resetNumber()" class="btn-ghost px-4 py-2.5 rounded-lg text-sm flex-1 min-w-[80px]"><i class="fa-solid fa-trash mr-1.5"></i>Release</button>
+            </div>
+          </div>
+          
+          ${state.latestOTP ? `
+            <div class="glass p-6 glow-border flash-new" style="border-color: var(--accent-2);">
+              <div class="text-[10px] mono text-[var(--accent-2)] tracking-widest mb-3">LATEST OTP RECEIVED</div>
+              <div class="flex items-center justify-between gap-3">
+                <div class="code-badge text-2xl flex-1 text-center">${state.latestOTP}</div>
+              </div>
+              <button onclick="copyText('${state.latestOTP}')" class="btn-primary w-full mt-4 px-4 py-2.5 rounded-lg text-sm"><i class="fa-solid fa-copy mr-2"></i>Copy Code Instantly</button>
+            </div>
+          ` : `
+            <div class="glass p-6 glow-border">
+              <div class="text-center py-4">
+                <i class="fa-solid fa-hourglass-start text-3xl text-[var(--muted)] mb-3"></i>
+                <p class="text-sm text-[var(--muted)]">Waiting for OTP...</p>
+                <p class="text-xs text-[var(--muted)] mt-1 mono">Will appear here instantly</p>
+              </div>
+            </div>
+          `}
+          
+          <div class="glass p-6 glow-border relative">${state.numberLinkExpiry && state.numberLinkExpiry > Date.now() ? renderLinkActive('number') : renderLinkEmpty('number')}</div>
+        </div>
+        
+        <div class="lg:col-span-3 glass p-6 glow-border flex flex-col" style="min-height: 400px; max-height: 70vh;">
+          <div class="flex items-center justify-between mb-5 pb-4 border-b border-white/5">
+            <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-comment-sms text-cyan-400"></i>SMS Inbox ${state.smsList.length > 0 ? `<span class="text-xs mono text-[var(--muted)] bg-white/5 px-2 py-0.5 rounded">${state.smsList.length}</span>` : ''}</h3>
+            <span class="text-[10px] mono text-[var(--muted)] tracking-widest">REAL-TIME ACTIVE</span>
+          </div>
+          <div id="sms-list" class="flex-1 overflow-y-auto pr-2">${renderSMSList(flashLatest)}</div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function renderSMSList(flashLatest = false) {
+  if (!state.smsList || state.smsList.length === 0) {
+    return `<div class="text-center py-16 h-full flex flex-col items-center justify-center"><div class="w-16 h-16 mb-3 rounded-full bg-white/5 flex items-center justify-center"><i class="fa-solid fa-satellite-dish text-3xl text-[var(--muted)]"></i></div><p class="text-[var(--muted)] text-sm">Listening for SMS...</p><p class="text-xs text-[var(--muted)] mt-1 mono">Use this number on any registration form</p></div>`;
+  }
+  return state.smsList.map((sms, index) => {
+    const isLatest = flashLatest && index === 0;
+    return `
+      <div class="message-card ${isLatest ? 'flash-new' : ''} glass-2 p-4 mb-2 rounded-lg" onclick="openSMS('${sms.id}')">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="font-semibold text-sm">${sms.sender}</span>
+              <span class="code-badge text-xs" style="padding:2px 8px; letter-spacing:1px;">${sms.code}</span>
+            </div>
+            <div class="text-xs text-[var(--muted)] truncate">${sms.body}</div>
+          </div>
+          <div class="text-[10px] text-[var(--muted)] mono whitespace-nowrap flex-shrink-0">${timeAgo(sms.receivedAt)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openSMS(id) {
+  const sms = state.smsList.find(s => s.id === id);
+  if (!sms) return;
+  const modal = document.getElementById('modal-container');
+  modal.innerHTML = `
+    <div class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+      <div class="glass max-w-md w-full overflow-hidden fade-in glow-border">
+        <div class="p-5 border-b border-white/10 flex items-center justify-between"><span class="text-[10px] mono text-[var(--accent)] tracking-widest">SMS_DETAIL</span><button onclick="closeModal()" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="p-6">
+          <div class="flex items-center gap-3 mb-4 pb-4 border-b border-white/5">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center text-black font-bold">${sms.sender[0]}</div>
+            <div><div class="font-semibold">${sms.sender}</div><div class="text-xs text-[var(--muted)] mono">→ ${state.number.number}</div></div>
+            <div class="ml-auto text-xs text-[var(--muted)] mono">${timeAgo(sms.receivedAt)}</div>
+          </div>
+          <div class="glass-2 p-4 mb-4 text-center" style="border-color: rgba(0,240,255,0.3);"><div class="text-[10px] mono text-[var(--accent-2)] tracking-widest mb-2">VERIFICATION CODE</div><div class="code-badge text-2xl">${sms.code}</div><button onclick="copyText('${sms.code}')" class="btn-primary mt-3 px-4 py-1.5 rounded text-xs"><i class="fa-solid fa-copy mr-1"></i>Copy Code</button></div>
+          <div class="text-sm text-[var(--fg)] whitespace-pre-wrap leading-relaxed">${sms.body}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function closeModal() { document.getElementById('modal-container').innerHTML = ''; }
+
+// ============== RENDER AI HUB ==============
+function renderAIUI() {
+  const section = document.getElementById('ai-section');
+  
+  if (state.aiImageLoading && !state.aiImage) {
+    // If loading, just update the image container
+    const imgContainer = document.getElementById('ai-img-container');
+    if (imgContainer) {
+      imgContainer.innerHTML = `<div class="ai-loader mx-auto"></div><p class="text-xs text-[var(--muted)] mono mt-3 text-center">Generating AI Image...</p>`;
+      return;
+    }
+  }
+  
+  if (state.aiImage) {
+    const imgContainer = document.getElementById('ai-img-container');
+    if (imgContainer) {
+      imgContainer.innerHTML = `
+        <img src="${state.aiImage}" alt="AI Generated" class="w-full rounded-lg mb-3">
+        <a href="${state.aiImage}" download="ai-image.jpg" class="btn-ai w-full px-4 py-2 rounded-lg text-xs"><i class="fa-solid fa-download mr-2"></i>Download Image</a>
+      `;
+      return;
+    }
+  }
+  
+  section.innerHTML = `
+    <div class="fade-in">
+      <div class="category-header">
+        <i class="fa-solid fa-brain"></i>
+        <h3>Generative AI</h3>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+        
+        <!-- AI Image Generator -->
+        <div class="glass p-6 glow-border-ai">
+          <h4 class="text-md font-bold flex items-center gap-2 mb-4"><i class="fa-solid fa-image text-[var(--accent-3)]"></i>AI Image Generator</h4>
+          <div class="space-y-3">
+            <input type="text" id="ai-img-prompt" placeholder="Describe the image (e.g., Cyberpunk city at night)">
+            <button onclick="generateAIImage()" class="btn-ai w-full px-4 py-2.5 rounded-lg text-sm"><i class="fa-solid fa-bolt mr-2"></i>Generate Image</button>
+            <div id="ai-img-container" class="bg-black/20 p-4 rounded-lg min-h-[200px] flex items-center justify-center">
+              <p class="text-xs text-[var(--muted)] mono text-center">Generated image will appear here.<br>Powered by Pollinations.ai</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Text Generator -->
+        <div class="glass p-6 glow-border-ai">
+          <h4 class="text-md font-bold flex items-center gap-2 mb-4"><i class="fa-solid fa-align-right text-[var(--accent-3)]"></i>AI Text Generator</h4>
+          <div class="space-y-3">
+            <input type="text" id="ai-text-prompt" placeholder="Ask anything (e.g., Write a poem about tech)">
+            <button onclick="generateAIText()" class="btn-ai w-full px-4 py-2.5 rounded-lg text-sm"><i class="fa-solid fa-bolt mr-2"></i>Generate Text</button>
+            <textarea id="ai-text-output" placeholder="AI response will appear here..." rows="5" readonly style="resize: none;">${state.aiText || ''}</textarea>
+            ${state.aiText ? `<button onclick="copyText(document.getElementById('ai-text-output').value)" class="btn-ghost w-full px-4 py-2 rounded-lg text-xs"><i class="fa-solid fa-copy mr-2"></i>Copy Text</button>` : ''}
+          </div>
+        </div>
+      </div>
+
+      <div class="category-header">
+        <i class="fa-solid fa-spell-check"></i>
+        <h3>AI Writing Tools</h3>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+        
+        <!-- AI Grammar Fixer -->
+        <div class="glass p-6 glow-border-ai">
+          <h4 class="text-md font-bold flex items-center gap-2 mb-4"><i class="fa-solid fa-spell-check text-[var(--accent-3)]"></i>Grammar Fixer</h4>
+          <div class="space-y-3">
+            <input type="text" id="ai-grammar-input" placeholder="Paste text with errors...">
+            <button onclick="fixGrammar()" class="btn-ai w-full px-4 py-2 rounded-lg text-sm"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Fix Grammar</button>
+            <textarea id="ai-grammar-output" placeholder="Corrected text..." rows="3" readonly style="resize: none;"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="category-header">
+        <i class="fa-solid fa-microphone-lines"></i>
+        <h3>Speech & Audio (Browser Native)</h3>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+        
+        <!-- Text-to-Speech -->
+        <div class="glass p-6 glow-border-ai">
+          <h4 class="text-md font-bold flex items-center gap-2 mb-4"><i class="fa-solid fa-volume-high text-[var(--accent-3)]"></i>Text-to-Speech</h4>
+          <div class="space-y-3">
+            <select id="tts-voice"></select>
+            <textarea id="tts-text" placeholder="Type text to speak..." rows="3"></textarea>
+            <button onclick="speakText()" class="btn-ai w-full px-4 py-2.5 rounded-lg text-sm"><i class="fa-solid fa-play mr-2"></i>Speak Text</button>
+          </div>
+        </div>
+
+        <!-- Speech-to-Text -->
+        <div class="glass p-6 glow-border-ai">
+          <h4 class="text-md font-bold flex items-center gap-2 mb-4"><i class="fa-solid fa-microphone text-[var(--accent-3)]"></i>Speech-to-Text</h4>
+          <div class="space-y-3">
+            <button id="stt-btn" onclick="toggleSTT()" class="btn-primary w-full px-4 py-2.5 rounded-lg text-sm" data-active="false"><i class="fa-solid fa-microphone mr-2"></i>Start Listening</button>
+            <textarea id="stt-output" placeholder="Transcript will appear here..." rows="3" readonly style="resize: none;"></textarea>
+            <p class="text-[10px] text-[var(--muted)] mono">Requires microphone permission. Works best on Chrome/Edge.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  // Load voices after DOM is updated
+  if (window.speechSynthesis) {
+    loadVoices();
+  }
+}
+
+// ============== RENDER ARMORY ==============
+function renderArmoryUI() {
+  const section = document.getElementById('armory-section');
+  const id = state.identity;
+  const addr = state.address;
+  const bulk = state.bulkMails || [];
+  const card = state.card;
+  const tech = state.tech;
+  const mac = state.mac;
+  const ip = state.ip;
+  const coords = state.coordinates;
+  
+  let bookmarklet = "#";
+  if (state.mail) {
+    const script = `javascript:(function(){let e=document.querySelector('input[type=email],input[name*=email i]');if(e){e.value='${state.mail.address}';e.dispatchEvent(new Event('input',{bubbles:true}));alert('DAR AutoFill: Email injected!');}else{alert('No email field found on this page.');}})();`;
+    bookmarklet = script;
+  }
+
+  section.innerHTML = `
+    <div class="fade-in">
+      
+      <div class="category-header">
+        <i class="fa-solid fa-id-card"></i>
+        <h3>Identity & Forms</h3>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+        
+        <div class="glass p-6 glow-border lg:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="text-md font-bold flex items-center gap-2"><i class="fa-solid fa-user-secret text-[var(--accent)]"></i>Stealth Identity</h4>
+            <button onclick="generateIdentity()" class="btn-primary px-4 py-2 rounded-lg text-xs"><i class="fa-solid fa-rotate mr-1.5"></i>Generate New</button>
+          </div>
+          ${id ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
+              <div class="flex items-center gap-2">
+                <div class="w-16 text-[10px] mono text-[var(--muted)] tracking-widest">FIRST NAME</div>
+                <div class="copy-input rounded-lg px-3 py-2 flex-1 text-sm">${id.firstName}</div>
+                <button onclick="copyText('${id.firstName}')" class="btn-ghost w-9 h-9 rounded-lg flex items-center justify-center"><i class="fa-solid fa-copy text-xs"></i></button>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-16 text-[10px] mono text-[var(--muted)] tracking-widest">LAST NAME</div>
+                <div class="copy-input rounded-lg px-3 py-2 flex-1 text-sm">${id.lastName}</div>
+                <button onclick="copyText('${id.lastName}')" class="btn-ghost w-9 h-9 rounded-lg flex items-center justify-center"><i class="fa-solid fa-copy text-xs"></i></button>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-16 text-[10px] mono text-[var(--muted)] tracking-widest">USERNAME</div>
+                <div class="copy-input rounded-lg px-3 py-2 flex-1 text-sm">${id.username}</div>
+                <button onclick="copyText('${id.username}')" class="btn-ghost w-9 h-9 rounded-lg flex items-center justify-center"><i class="fa-solid fa-copy text-xs"></i></button>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-16 text-[10px] mono text-[var(--muted)] tracking-widest">PASSWORD</div>
+                <div class="copy-input rounded-lg px-3 py-2 flex-1 text-sm">${id.password}</div>
+                <button onclick="copyText('${id.password}')" class="btn-ghost w-9 h-9 rounded-lg flex items-center justify-center"><i class="fa-solid fa-copy text-xs"></i></button>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-16 text-[10px] mono text-[var(--muted)] tracking-widest">BIRTHDATE</div>
+                <div class="copy-input rounded-lg px-3 py-2 flex-1 text-sm">${id.dob}</div>
+                <button onclick="copyText('${id.dob}')" class="btn-ghost w-9 h-9 rounded-lg flex items-center justify-center"><i class="fa-solid fa-copy text-xs"></i></button>
+              </div>
+               <div class="flex items-center gap-2">
+                <div class="w-16 text-[10px] mono text-[var(--muted)] tracking-widest">AVATAR URL</div>
+                <div class="copy-input rounded-lg px-3 py-2 flex-1 text-sm truncate">${id.avatar}</div>
+                <button onclick="copyText('${id.avatar}')" class="btn-ghost w-9 h-9 rounded-lg flex items-center justify-center"><i class="fa-solid fa-copy text-xs"></i></button>
+              </div>
+            </div>
+            
+            <div class="mt-6 p-4 glass-2 border-dashed border border-orange-500/30 rounded-lg text-center">
+              <h4 class="text-xs mono text-[var(--accent)] tracking-widest mb-2">AUTOFILL BOOKMARKLET</h4>
+              <p class="text-[10px] text-[var(--muted)] mb-3">Drag this button to your browser's bookmark bar. Click it on any registration page to instantly fill the email field.</p>
+              ${state.mail ? `
+                <a href="${bookmarklet}" draggable="true" class="bookmarklet-link" onclick="return false;">
+                  <i class="fa-solid fa-magic-wand-sparkles"></i> Fill Email (${state.mail.address})
+                </a>
+              ` : `<p class="text-red-400 text-sm">Generate a Temp Mail first to enable AutoFill.</p>`}
+            </div>
+          ` : `<div class="text-center py-10 text-[var(--muted)]"><i class="fa-solid fa-id-card text-3xl mb-3"></i><p>Click Generate New to create a persona.</p></div>`}
+        </div>
+
+        <div class="flex flex-col gap-5">
+          <div class="glass p-6 glow-border">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="text-md font-bold flex items-center gap-2"><i class="fa-solid fa-location-dot text-[var(--accent)]"></i>Fake Address</h4>
+              <button onclick="generateAddress()" class="btn-primary px-3 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-rotate mr-1.5"></i>Gen</button>
+            </div>
+            ${addr ? `
+              <div class="space-y-2 mt-2">
+                <div class="flex justify-between items-center p-2 rounded bg-black/20">
+                  <span class="text-xs mono text-white">${addr.street}</span>
+                  <button onclick="copyText('${addr.street}')" class="btn-ghost w-7 h-7 rounded-md flex items-center justify-center text-xs"><i class="fa-solid fa-copy"></i></button>
+                </div>
+                <div class="flex justify-between items-center p-2 rounded bg-black/20">
+                  <span class="text-xs mono text-white">${addr.city}, ${addr.state} ${addr.zip}</span>
+                  <button onclick="copyText('${addr.city}, ${addr.state} ${addr.zip}')" class="btn-ghost w-7 h-7 rounded-md flex items-center justify-center text-xs"><i class="fa-solid fa-copy"></i></button>
+                </div>
+              </div>
+            ` : `<div class="text-center py-4 text-[var(--muted)] text-xs">Generate a US address.</div>`}
+          </div>
+
+          <div class="glass p-6 glow-border">
+            <h4 class="text-md font-bold flex items-center gap-2 mb-4"><i class="fa-solid fa-key text-[var(--accent)]"></i>Password Gen</h4>
+            <button onclick="generatePassword()" class="btn-primary w-full px-4 py-2.5 rounded-lg text-sm"><i class="fa-solid fa-shield-halved mr-2"></i>Generate & Copy 16-char</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="category-header">
+        <i class="fa-solid fa-network-wired"></i>
+        <h3>Networking & Tech</h3>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+        
+        <div class="glass p-6 glow-border">
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="text-md font-bold flex items-center gap-2"><i class="fa-solid fa-fingerprint text-[var(--accent)]"></i>Tech Fingerprint</h4>
+            <button onclick="generateTech()" class="btn-primary px-3 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-rotate mr-1.5"></i>Gen</button>
+          </div>
+          ${tech ? `
+            <div class="space-y-3 mt-2">
+              <div>
+                <div class="text-[10px] mono text-[var(--muted)] tracking-widest mb-1">USER-AGENT</div>
+                <div class="flex justify-between items-center p-2 rounded bg-black/20 gap-2">
+                  <span class="text-xs mono text-white truncate flex-1">${tech.ua}</span>
+                  <button onclick="copyText('${tech.ua}')" class="btn-ghost w-7 h-7 rounded-md flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-copy"></i></button>
+                </div>
+              </div>
+              <div>
+                <div class="text-[10px] mono text-[var(--muted)] tracking-widest mb-1">UUID V4</div>
+                <div class="flex justify-between items-center p-2 rounded bg-black/20 gap-2">
+                  <span class="text-xs mono text-white truncate flex-1">${tech.uuid}</span>
+                  <button onclick="copyText('${tech.uuid}')" class="btn-ghost w-7 h-7 rounded-md flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-copy"></i></button>
+                </div>
+              </div>
+            </div>
+          ` : `<div class="text-center py-4 text-[var(--muted)] text-xs">Generate User-Agent & UUID.</div>`}
+        </div>
+
+        <div class="glass p-6 glow-border">
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="text-md font-bold flex items-center gap-2"><i class="fa-solid fa-network-wired text-[var(--accent)]"></i>MAC Address</h4>
+            <button onclick="generateMAC()" class="btn-primary px-3 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-rotate mr-1.5"></i>Gen</button>
+          </div>
+          ${mac ? `
+            <div class="flex justify-between items-center p-3 rounded bg-black/20">
+              <span class="text-sm mono text-white tracking-wider">${mac}</span>
+              <button onclick="copyText('${mac}')" class="btn-ghost w-8 h-8 rounded-md flex items-center justify-center text-sm"><i class="fa-solid fa-copy"></i></button>
+            </div>
+          ` : `<div class="text-center py-4 text-[var(--muted)] text-xs">Generate random MAC address.</div>`}
+        </div>
+
+        <div class="glass p-6 glow-border">
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="text-md font-bold flex items-center gap-2"><i class="fa-solid fa-globe text-[var(--accent)]"></i>Random IP</h4>
+            <button onclick="generateIP()" class="btn-primary px-3 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-rotate mr-1.5"></i>Gen</button>
+          </div>
+          ${ip ? `
+            <div class="flex justify-between items-center p-3 rounded bg-black/20">
+              <span class="text-sm mono text-white tracking-wider">${ip}</span>
+              <button onclick="copyText('${ip}')" class="btn-ghost w-8 h-8 rounded-md flex items-center justify-center text-sm"><i class="fa-solid fa-copy"></i></button>
+            </div>
+          ` : `<div class="text-center py-4 text-[var(--muted)] text-xs">Generate random IPv4 address.</div>`}
+        </div>
+
+        <div class="glass p-6 glow-border">
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="text-md font-bold flex items-center gap-2"><i class="fa-solid fa-location-crosshairs text-[var(--accent)]"></i>Geo Coordinates</h4>
+            <button onclick="generateCoordinates()" class="btn-primary px-3 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-rotate mr-1.5"></i>Gen</button>
+          </div>
+          ${coords ? `
+            <div class="flex justify-between items-center p-3 rounded bg-black/20">
+              <span class="text-sm mono text-white tracking-wider">${coords}</span>
+              <button onclick="copyText('${coords}')" class="btn-ghost w-8 h-8 rounded-md flex items-center justify-center text-sm"><i class="fa-solid fa-copy"></i></button>
+            </div>
+          ` : `<div class="text-center py-4 text-[var(--muted)] text-xs">Generate random Lat/Lng.</div>`}
+        </div>
+
+        <div class="glass p-6 glow-border">
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="text-md font-bold flex items-center gap-2"><i class="fa-solid fa-credit-card text-[var(--accent)]"></i>Fake Credit Card</h4>
+            <button onclick="generateCreditCard()" class="btn-primary px-3 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-rotate mr-1.5"></i>Gen</button>
+          </div>
+          ${card ? `
+            <div class="p-3 rounded-xl bg-gradient-to-br from-purple-900/50 to-black/50 border border-purple-500/30">
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-bold text-white">${card.type}</span>
+                <i class="fa-solid fa-wifi text-white/50 rotate-90 text-xs"></i>
+              </div>
+              <div class="text-sm mono tracking-wider text-white mb-2">${card.number.replace(/(.{4})/g, '$1 ')}</div>
+              <div class="flex justify-between text-[10px] text-white/70">
+                <div class="mono">${card.expiry}</div>
+                <div class="mono">${card.cvv}</div>
+                <button onclick="copyText('${card.number}')" class="btn-ghost px-2 py-0.5 rounded text-[9px]"><i class="fa-solid fa-copy mr-1"></i>Copy</button>
+              </div>
+            </div>
+            <p class="text-[9px] text-red-400 mt-2 mono">⚠️ Luhn valid. Form bypass only.</p>
+          ` : `<div class="text-center py-4 text-[var(--muted)] text-xs">Generate a valid test card.</div>`}
+        </div>
+
+        <div class="glass p-6 glow-border">
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="text-md font-bold flex items-center gap-2"><i class="fa-solid fa-layer-group text-[var(--accent)]"></i>Bulk Emails</h4>
+            <div class="flex gap-2">
+              ${bulk.length > 0 ? `<button onclick="copyAllBulk()" class="btn-ghost px-3 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-copy mr-1.5"></i>Copy All</button>` : ''}
+              <button onclick="generateBulkEmails()" class="btn-primary px-3 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-bolt mr-1.5"></i>Gen 5</button>
+            </div>
+          </div>
+          ${bulk.length > 0 ? `
+            <div class="space-y-2 mt-2">
+              ${bulk.map(m => `
+                <div class="flex justify-between items-center p-2 rounded bg-black/20">
+                  <span class="text-xs mono text-white truncate flex-1">${m}</span>
+                  <button onclick="copyText('${m}')" class="btn-ghost w-7 h-7 rounded-md flex items-center justify-center text-xs ml-2"><i class="fa-solid fa-copy"></i></button>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div class="text-center py-4 text-[var(--muted)] text-xs">Generate 5 backup emails.</div>`}
+        </div>
+      </div>
+
+      <div class="category-header">
+        <i class="fa-solid fa-code"></i>
+        <h3>Developers & Crypto</h3>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+        
+        <div class="glass p-6 glow-border">
+          <h4 class="text-md font-bold flex items-center gap-2 mb-4"><i class="fa-solid fa-hashtag text-[var(--accent)]"></i>SHA-256 Hash</h4>
+          <div class="space-y-3">
+            <input type="text" id="hash-input" placeholder="Enter text to hash...">
+            <button onclick="generateHash()" class="btn-primary w-full px-4 py-2 rounded-lg text-sm"><i class="fa-solid fa-bolt mr-2"></i>Generate Hash</button>
+            <textarea id="hash-output" placeholder="Hash output..." rows="2" readonly style="resize: none;"></textarea>
+          </div>
+        </div>
+
+        <div class="glass p-6 glow-border">
+          <h4 class="text-md font-bold flex items-center gap-2 mb-4"><i class="fa-solid fa-key text-[var(--accent)]"></i>JWT Decoder</h4>
+          <div class="space-y-3">
+            <input type="text" id="jwt-input" placeholder="Paste JWT token here...">
+            <button onclick="decodeJWT()" class="btn-primary w-full px-4 py-2 rounded-lg text-sm"><i class="fa-solid fa-bolt mr-2"></i>Decode Token</button>
+            <textarea id="jwt-output" placeholder="Decoded header and payload..." rows="3" readonly style="resize: none;"></textarea>
+          </div>
+        </div>
+
+        <div class="glass p-6 glow-border">
+          <h4 class="text-md font-bold flex items-center gap-2 mb-4"><i class="fa-solid fa-code text-[var(--accent)]"></i>URL & Base64</h4>
+          <div class="space-y-3">
+            <input type="text" id="encode-input" placeholder="Paste text or URL here...">
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="encodeText('url')" class="btn-primary px-3 py-2 rounded-lg text-xs"><i class="fa-solid fa-link mr-1"></i>URL Enc</button>
+              <button onclick="decodeText('url')" class="btn-primary px-3 py-2 rounded-lg text-xs"><i class="fa-solid fa-unlink mr-1"></i>URL Dec</button>
+              <button onclick="encodeText('b64')" class="btn-primary px-3 py-2 rounded-lg text-xs"><i class="fa-solid fa-lock mr-1"></i>B64 Enc</button>
+              <button onclick="decodeText('b64')" class="btn-primary px-3 py-2 rounded-lg text-xs"><i class="fa-solid fa-lock-open mr-1"></i>B64 Dec</button>
+            </div>
+            <textarea id="encode-output" placeholder="Output..." rows="2" readonly style="resize: none;"></textarea>
+          </div>
+        </div>
+
+        <div class="glass p-6 glow-border">
+          <h4 class="text-md font-bold flex items-center gap-2 mb-4"><i class="fa-solid fa-brackets-curly text-[var(--accent)]"></i>JSON Formatter</h4>
+          <div class="space-y-3">
+            <input type="text" id="json-input" placeholder="Paste raw JSON here...">
+            <button onclick="formatJSON()" class="btn-primary w-full px-4 py-2 rounded-lg text-sm"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Format & Validate</button>
+            <textarea id="json-output" placeholder="Formatted output..." rows="3" readonly style="resize: none;"></textarea>
+          </div>
+        </div>
+
+        <div class="glass p-6 glow-border">
+          <h4 class="text-md font-bold flex items-center gap-2 mb-4"><i class="fa-solid fa-binary text-[var(--accent)]"></i>Hex / Binary</h4>
+          <div class="space-y-3">
+            <input type="text" id="convert-input" placeholder="Enter text or hex...">
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="convertBase('toHex')" class="btn-primary px-2 py-2 rounded-lg text-xs">To Hex</button>
+              <button onclick="convertBase('toBin')" class="btn-primary px-2 py-2 rounded-lg text-xs">To Bin</button>
+              <button onclick="convertBase('toString')" class="btn-primary px-2 py-2 rounded-lg text-xs">To Text</button>
+            </div>
+            <textarea id="convert-output" placeholder="Output..." rows="2" readonly style="resize: none;"></textarea>
+          </div>
+        </div>
+
+        <div class="glass p-6 glow-border">
+          <h4 class="text-md font-bold flex items-center gap-2 mb-4"><i class="fa-solid fa-flask text-[var(--accent)]"></i>Regex Tester</h4>
+          <div class="space-y-3">
+            <div class="flex gap-2">
+              <input type="text" id="regex-pattern" placeholder="Pattern" class="flex-1">
+              <input type="text" id="regex-flags" placeholder="g" class="w-16">
+            </div>
+            <input type="text" id="regex-text" placeholder="Test string...">
+            <button onclick="testRegex()" class="btn-primary w-full px-4 py-2 rounded-lg text-sm"><i class="fa-solid fa-bolt mr-2"></i>Test Regex</button>
+            <textarea id="regex-output" placeholder="Matches..." rows="2" readonly style="resize: none;"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="category-header">
+        <i class="fa-solid fa-database"></i>
+        <h3>Content & History</h3>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        
+        <div class="glass p-6 glow-border">
+          <h4 class="text-md font-bold flex items-center gap-2 mb-4"><i class="fa-solid fa-align-left text-[var(--accent)]"></i>Lorem Ipsum</h4>
+          <div class="text-center py-4">
+            <p class="text-xs text-[var(--muted)] mb-4">Instantly generate dummy text for filling out 'About Me' or 'Bio' fields.</p>
+            <button onclick="generateLorem()" class="btn-primary px-6 py-3 rounded-lg text-sm"><i class="fa-solid fa-feather-pointed mr-2"></i>Generate & Copy</button>
+          </div>
+        </div>
+
+        <div class="glass p-6 glow-border">
+          <h4 class="text-md font-bold flex items-center gap-2 mb-4"><i class="fa-solid fa-clock-rotate-left text-[var(--accent)]"></i>Session History</h4>
+          ${state.history.length > 0 ? `
+            <div class="space-y-2 max-h-48 overflow-y-auto pr-2">
+              ${state.history.map(h => `
+                <div class="flex justify-between items-center p-2 rounded bg-black/20">
+                  <span class="text-xs mono text-white truncate flex-1">${h.type}: ${h.value}</span>
+                  <button onclick="copyText('${h.value}')" class="btn-ghost w-7 h-7 rounded-md flex items-center justify-center text-xs ml-2"><i class="fa-solid fa-copy"></i></button>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div class="text-center py-6 text-[var(--muted)] text-xs">No history yet.</div>`}
+        </div>
+        
+        <div class="glass p-6 glow-border">
+          <h4 class="text-md font-bold flex items-center gap-2 mb-4"><i class="fa-solid fa-bookmark text-[var(--accent)]"></i>Local Archive</h4>
+          ${state.archive.length === 0 ? `<div class="text-center py-6 text-[var(--muted)] text-xs">No archived messages.</div>` : `
+            <div class="space-y-2 max-h-48 overflow-y-auto pr-2">
+              ${state.archive.map(m => `
+                <div class="glass-2 p-3 rounded-lg cursor-pointer" onclick="openArchivedMessage('${m.id}')">
+                  <div class="flex justify-between items-center mb-1">
+                    <span class="text-xs font-semibold truncate text-white">${m.fromName || m.from}</span>
+                    <span class="text-[9px] mono text-[var(--muted)]">${timeAgo(m.createdAt)}</span>
+                  </div>
+                  <div class="text-[10px] text-[var(--muted)] truncate">${m.subject || '(no subject)'}</div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      </div>
+
+    </div>
+  `;
+}
+
+function openArchivedMessage(id) {
+  const msg = state.archive.find(m => m.id === id);
+  if (!msg) return;
+  const modal = document.getElementById('modal-container');
+  modal.innerHTML = `
+    <div class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+      <div class="glass max-w-md w-full overflow-hidden fade-in glow-border">
+        <div class="p-5 border-b border-white/10 flex items-center justify-between"><span class="text-[10px] mono text-[var(--accent)] tracking-widest">ARCHIVED_MESSAGE</span><button onclick="closeModal()" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="p-6">
+          <h3 class="text-lg font-bold mb-2">${msg.subject || '(no subject)'}</h3>
+          <div class="text-xs text-[var(--muted)] mb-4">From: ${msg.from} • ${timeAgo(msg.createdAt)}</div>
+          <div class="text-sm text-[var(--muted)]">${msg.intro || 'No preview available.'}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============== TABS ==============
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('hub-section').classList.toggle('hidden', tab !== 'hub');
+  document.getElementById('mail-section').classList.toggle('hidden', tab !== 'mail');
+  document.getElementById('number-section').classList.toggle('hidden', tab !== 'number');
+  document.getElementById('ai-section').classList.toggle('hidden', tab !== 'ai');
+  document.getElementById('armory-section').classList.toggle('hidden', tab !== 'armory');
+  if (tab === 'hub') renderHub();
+  if (tab === 'mail') renderMailUI();
+  if (tab === 'number') renderNumberUI();
+  if (tab === 'ai') renderAIUI();
+  if (tab === 'armory') renderArmoryUI();
+}
+document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+// ============== PARTICLES ==============
+function initParticles() {
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  const colors = ['255, 107, 26', '0, 240, 255', '168, 85, 247', '234, 67, 53'];
+  
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  
+  for (let i = 0; i < 60; i++) {
+    particles.push({
+      x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+      r: Math.max(0.3, Math.random() * 1.8), opacity: 0.2 + Math.random() * 0.5,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+  
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
+      if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.color}, ${p.opacity})`; ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.5, p.r * 3), 0, Math.PI * 2);
+      const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, Math.max(0.5, p.r * 3));
+      grad.addColorStop(0, `rgba(${p.color}, ${p.opacity * 0.3})`); grad.addColorStop(1, `rgba(${p.color}, 0)`);
+      ctx.fillStyle = grad; ctx.fill();
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+// ============== INIT ==============
+function init() {
+  initParticles();
+  const shared = checkSharedSession();
+  if (!shared) {
+    if (loadSession()) {
+      renderMailUI(); renderNumberUI();
+      if (state.mail) { startPolling(); if (state.linkExpiry && state.linkExpiry > Date.now()) startCountdown('mail'); else state.linkExpiry = null; }
+      if (state.number) { startNumberSimulation(state.number.sessionId); if (state.numberLinkExpiry && state.numberLinkExpiry > Date.now()) startCountdown('number'); else state.numberLinkExpiry = null; }
+    } else {
+      renderMailUI(); renderNumberUI();
+    }
+  }
+  renderHub();
+  logAction("System initialized. v16.0 ready.");
+}
+
+window.addEventListener('DOMContentLoaded', init);
+
+// Expose to global
+window.setTheme = setTheme; window.toggleAudio = toggleAudio;
+window.exportSession = exportSession; window.changePollInterval = changePollInterval;
+window.selectProvider = selectProvider; window.createTempMail = createTempMail;
+window.fetchMessages = fetchMessages; window.generateShareLink = generateShareLink;
+window.resetMail = resetMail; window.copyText = copyText;
+window.openMessage = openMessage; window.closeModal = closeModal;
+window.showQRModal = showQRModal; window.archiveMessage = archiveMessage;
+window.downloadMessage = downloadMessage; window.generateNumber = generateNumber;
+window.deliverSMS = deliverSMS; window.generateNumberLink = generateNumberLink;
+window.resetNumber = resetNumber; window.openSMS = openSMS;
+window.generateIdentity = generateIdentity; window.generateAddress = generateAddress;
+window.generateBulkEmails = generateBulkEmails; window.generatePassword = generatePassword;
+window.generateCreditCard = generateCreditCard; window.generateTech = generateTech;
+window.generateMAC = generateMAC; window.generateHash = generateHash;
+window.generateIP = generateIP; window.generateLorem = generateLorem;
+window.encodeText = encodeText; window.decodeText = decodeText;
+window.copyAllBulk = copyAllBulk; window.openArchivedMessage = openArchivedMessage; 
+window.switchTab = switchTab; window.filterInbox = filterInbox;
+window.decodeJWT = decodeJWT; window.testRegex = testRegex;
+window.formatJSON = formatJSON; window.convertBase = convertBase;
+window.generateCoordinates = generateCoordinates; window.setAutoDispose = setAutoDispose;
+window.replyToMessage = replyToMessage;
+window.generateAIImage = generateAIImage; window.generateAIText = generateAIText;
+window.fixGrammar = fixGrammar; window.speakText = speakText;
+window.toggleSTT = toggleSTT;
+</script>
+</body>
+</html>
